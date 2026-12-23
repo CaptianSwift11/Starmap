@@ -1,0 +1,1440 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starmap: Player Companion</title>
+<style>
+:root{--bg:#121311;--panel:#1b1c19;--line:#393935;--ink:#f0eee7;--dim:#aca89e;--mint:#ffb679;--gold:#ffc078;--accent:#47301f;font:14px/1.48 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;color:var(--ink);background:var(--bg);min-height:100dvh}
+header,.row,.brand{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{padding:13px 20px;background:#181815;border-bottom:1px solid var(--line)}
+.brand b{font:500 18px/1.2 system-ui;letter-spacing:.22em}
+.brand small{display:block;font-size:9px;color:#b3aca1;letter-spacing:.18em;margin-top:2px}
+main{max-width:960px;margin:auto;padding:18px 16px 48px}
+section,article,form>details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:12px;min-width:0}
+h1,h2{font:500 24px/1.3 system-ui;letter-spacing:.025em;margin:0 0 12px;overflow-wrap:anywhere}
+.row h2{margin:0}.row{margin-bottom:12px}
+small,label,p{color:var(--dim)}p{margin:6px 0 12px;overflow-wrap:anywhere}
+button,input,textarea,select,.button{font:inherit;color:inherit;background:#232420;border:1px solid #48473f;border-radius:4px;min-width:0;padding:7px 10px}
+button,select,summary,.button{cursor:pointer}button,.button{display:inline-block;font-size:13px;font-weight:550;margin:3px 0}
+button:hover:not(:disabled),select:hover,.button:hover{border-color:var(--mint);color:white}
+button:disabled{opacity:.4;cursor:default}.primary{background:#ff9f5e;color:#20160d}.primary:hover:not(:disabled){background:#ffbc88;color:#16130e}
+:focus-visible,.button:focus-within{outline:1px solid #ffa661}
+summary{color:var(--mint);padding:4px 0;font-weight:550}summary+div{margin-top:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}#notice,#err,#conflict h2,.gm{color:var(--gold)}
+@media(max-width:600px){header{padding:10px 12px}main{padding:12px 8px 40px}section,article,form>details{padding:13px}button,.button,select{min-height:40px}h2{font-size:20px}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px}
+label{display:block;font-size:13px;min-width:0}input,textarea{width:100%;margin-top:4px;color:var(--ink);font-size:14px}
+textarea{resize:vertical;min-height:90px}#stats,#abilities{grid-template-columns:repeat(3,minmax(0,1fr))}
+#stats input{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}#abilities input{text-align:center}
+#effects,#features label+label,#gear label+label{margin-top:12px}
+#sync,#ready{color:#e0d6c2;font-size:13px}#notice:empty{display:none}#ready{margin-bottom:12px}
+@media(min-width:650px){#abilities{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:600px){input,textarea{font-size:16px}.grid{gap:8px}#identity{grid-template-columns:repeat(2,minmax(0,1fr))}#identity label:first-child{grid-column:1/-1}}
+
+#builder h3{border-top:1px solid var(--line);padding-top:14px;color:var(--mint);font-size:15px;font-weight:550}
+#builder select{width:100%;margin-top:4px;color:var(--ink);font-size:14px}
+#builder .grid{margin-bottom:12px}.checks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.checks label{padding:8px 10px;border:1px solid var(--line);border-radius:5px;cursor:pointer}
+.checks input{width:auto;margin:0;accent-color:var(--mint);vertical-align:middle}
+.checks label:has(:checked){color:var(--mint);border-color:#545249;background:var(--accent)}
+.checks label:has(:disabled){opacity:.5;cursor:default}
+#summaryBuild{background:var(--bg);border:1px solid var(--line);padding:14px;font:14px/1.8 system-ui;font-variant-numeric:tabular-nums}
+#buildMessage{color:var(--gold)}#importMods{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){#builder select{font-size:16px}}
+#steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+#steps button{flex:1 1 auto;margin:0}#steps [aria-current=step]{border-color:var(--mint);background:var(--accent);color:var(--mint)}
+#mini{position:sticky;top:0;background:#11110f;z-index:2;border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:16px;font-variant-numeric:tabular-nums}
+#miniName{overflow-wrap:anywhere}#miniStats,#miniMods{white-space:pre-wrap;color:var(--mint)}#miniMods{width:100%;font-size:13px;color:var(--dim)}
+#builder .row:last-of-type{margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+#remaining{color:var(--gold)}#remaining:empty{display:none}
+@media(max-width:600px){#steps{display:grid;grid-template-columns:repeat(3,1fr)}#steps button{padding:4px;font-size:12px}#mini{padding:8px;font-size:13px}#miniMods{font-size:12px}}
+#training label{font-variant-numeric:tabular-nums;flex:1 0 140px}
+#training label:has(:disabled){opacity:1;color:#f3c58c;background:#342419;border-color:#3f3d36}
+#generalHint{display:block;margin:5px 0 10px}
+#builder #miniName{max-width:100%}
+.slotRow{display:flex;align-items:stretch;gap:5px;min-width:0}.slotRow select{flex:1}.slotRow .browse{margin:4px 0 0;color:var(--mint)}
+#pickedFeats>div{padding:10px 0;border-bottom:1px solid var(--line)}#pickedFeats strong,#pickedFeats span,#featResults strong,#featResults small{display:block}
+#pickedFeats span{color:var(--dim)}.locked,#pickedFeats .locked span{color:var(--gold)}
+#library{width:min(680px,96vw);max-height:92dvh;background:var(--panel);color:var(--ink);border:1px solid #49473f;border-radius:8px;padding:18px}
+#library[open]{display:flex;flex-direction:column}#library::backdrop{background:#000b}
+#library select{display:block;width:100%;margin-top:4px;color:var(--ink)}#library .row{margin:8px 0}#library .checks{margin:0}
+#featResults{overflow:auto;overscroll-behavior:contain;min-height:0}
+#featResults article{background:var(--bg);padding:14px;margin-bottom:8px;display:flow-root}
+#featResults button{float:right;margin:0 0 6px 8px}#featResults button:not(:disabled){color:var(--mint)}
+#featResults p{margin:7px 0 0}#featResults .locked{margin-top:8px}#builder .grid:has(#classFeat){grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+@media(max-width:600px){#library{padding:10px}#library .grid{gap:4px}#library .row{margin:4px 0}#library select{font-size:16px}}
+#shop{background:var(--panel);color:var(--ink);width:min(760px,96vw);max-height:94dvh;border:1px solid #49473f;border-radius:8px;padding:16px}
+#shop[open]{display:flex;flex-direction:column}#shop::backdrop{background:#000b}
+#shop select,#armorRanks select{display:block;width:100%;color:var(--ink);margin-top:4px}
+#shopResults,#customForm{overflow-y:auto;overscroll-behavior:contain}
+#shop .row{margin:6px 0}#shop .checks{margin:0}
+#shop h2{font-size:21px}#shop .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#shop #customForm .grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+#tradeBar,.cargoTop{background:#0e0c0b;border:1px solid var(--line);border-radius:6px;padding:12px;font-variant-numeric:tabular-nums}
+.cargoTop{display:grid;grid-template-columns:1fr 1.3fr 1.6fr;gap:16px;align-items:center}
+.cargoTop strong,.cargoTop small,.cargoTop span{display:block;overflow-wrap:anywhere}
+.cargoTop progress{width:100%;accent-color:var(--mint);height:7px}
+#tradeBar,#tradeStatus,#shopMessage,#defenseInfo{color:var(--mint)}
+#loadNote,#shopMessage.warn,#tradeStatus.warn,.cargoItem .warn{color:var(--gold)}
+.cargoItem{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.cargoItem>div:first-child{min-width:0;flex:1}.cargoItem small{display:block;margin:4px 0}
+.cargoItem strong{font-size:15px;font-weight:550}.cargoItem p{margin:3px 0;font-size:13px}
+.cargoActions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:44%}
+.cargoActions input{width:68px;margin:0;padding:7px}.cargoActions button{margin:0}
+#shopMessage{flex:1}#armorRanks{margin:8px 0}#stock:empty{display:none}
+@media(max-width:620px){.cargoTop{grid-template-columns:1fr 1fr;gap:8px}.cargoTop>div:last-child{grid-column:1/-1}.cargoItem{display:block}.cargoActions{max-width:100%;margin-top:8px}#shop{padding:10px}#shop select,#armorRanks select{font-size:16px}#shop .grid{gap:6px}#shop .row{margin:3px 0}#tradeBar{padding:7px}}
+#gmControls{position:sticky;top:0;z-index:5;padding:12px;background:#1e1c19;border-color:#6d6b60}
+#gmControls .row{margin:0}#gmInfo{display:block;color:var(--mint)}
+#gmReview{border-color:var(--gold)}.diff{border-top:1px solid var(--line);padding:10px 0}.diff p{white-space:pre-wrap;margin:4px 0}.diff select{max-width:100%}
+body{accent-color:#ff9656;font-family:Arial,'Liberation Sans',sans-serif}
+.brand small{color:#f7a965}
+body .primary:hover:not(:disabled){color:#24170e;background:#ffbd85}
+body :focus-visible{outline:2px solid #faad6a;outline-offset:2px}
+#pairedTabs{margin:0 0 14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#pairedTabs[hidden]{display:none}
+#pairedTabs [aria-pressed=true]{background:#47301f;border-color:#ff9955;color:#ffbc8a}
+#whichShip{max-width:100%;margin-left:auto}
+#shipNotice{flex:1;min-width:145px}
+</style>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#ff9656" stroke-width="1.5"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-40 20 20)"/><circle cx="20" cy="20" r="3" fill="#ffe0b5"/><circle cx="31" cy="11" r="3" fill="#dd9773" stroke="none"/></svg><div><b>STARMAP</b><small>PLAYER COMPANION · 3.5.0</small></div></div><div><div id="sync" role="status"></div><small id="saved"></small></div></header>
+<main>
+<section id="gmControls" hidden><div class="row"><strong>Game Master · Edit character</strong><div><button id="gmReset">Reload</button> <button class="primary" id="gmSave">Save to party</button></div></div><small id="gmInfo" role="status"></small></section>
+<section id="gmReview" hidden><h2>Review changes</h2><p>The character was updated while you were editing. Linked stats and gear stay together.</p><div id="gmChanges"></div><button id="gmCombine">Combine and review</button></section>
+<div id="ready"></div><p id="notice" role="alert"></p>
+<section id="pair" hidden><h2>Join the table</h2>
+<label>Character<select id="pairChoice" style="display:block;width:100%;margin:6px 0 12px;color:var(--ink);font-size:16px"></select></label>
+<strong hidden id="pairCode" style="font-size:28px;letter-spacing:.15em;color:var(--mint)"></strong>
+<p role="status" id="pairMessage"></p>
+<button id="join" class="primary" disabled>Connect</button> <button id="pairRetry" hidden>Retry</button> <button id="cancel">Dismiss</button>
+<p><small>Your GM can read your paired sheet, including notes. Drafts stay on your device.</small></p></section>
+<section id="conflict" hidden><h2>Two versions found</h2><p>Export your local copy before replacing it. Choose which version to keep.</p><details><summary>Review GM backup</summary><pre id="remote"></pre></details><button id="pull">Use GM backup</button> <button id="push">Use my sheet</button></section>
+<div id="pairedTabs" role="group" aria-label="Player views" hidden>
+<button id="characterTab" aria-pressed="true" aria-controls="characterView">Character</button>
+<button id="shipTab" aria-pressed="false" aria-controls="shipView">Ship</button>
+<select id="whichShip" aria-label="Shared ship" hidden></select></div>
+<div id="shipView" hidden><div class="row"><small id="shipNotice" role="status"></small><button id="refreshShip">Refresh</button></div><div id="linkedShip"></div></div>
+<div id="characterView">
+<section id="buildEntry"><div class="row"><h2>Character builder</h2><div><button id="resume" hidden>Resume draft</button> <button class="primary" id="newBuild">New character</button> <button id="importBuild">Import Hephaistos JSON…</button></div></div>
+<small>Starfinder 2E · Nonmagical campaign · Export your active sheet before replacing it.</small></section>
+<section hidden id="builder"><div class="row"><h2 id="builderTitle"></h2><button id="cancelBuild">Cancel</button></div>
+<nav id="steps" aria-label="Character creation steps"></nav>
+<div id="mini"><strong id="miniName"></strong><span id="miniStats"></span><div id="miniMods"></div></div>
+<div data-stage="0">
+<div class="checks"><label><input type="checkbox" id="withoutLevel" checked> Proficiency Without Level</label></div>
+<p id="ruleHint"></p>
+<div class="grid"><label>Character name<input id="buildName" maxlength="80"></label><label>Player<input id="buildPlayer" maxlength="160"></label></div>
+<div class="grid" id="importMods" hidden></div>
+<label id="startHealth" hidden>Current HP<input id="initialHP" type="number" min="0"></label>
+<details id="importRecord" hidden><summary>Original Hephaistos boosts</summary><pre id="historyImport"></pre></details>
+</div><div id="choices"><div data-stage="0">
+<h3>01 &nbsp; Ancestry</h3>
+<div class="grid"><label>Ancestry<select disabled id="originChoice"></select></label><label>Heritage<select id="heritageChoice"></select></label><label>Languages<input id="spoken" maxlength="500" placeholder="Campaign languages"></label></div>
+<p id="heritageHint"></p><label id="heritageWrap">Heritage name<input id="customHeritage" maxlength="160"></label>
+<div id="generalWrap"><label for="generalFeat">General feat</label><select id="generalFeat"><option>Fleet</option><option>Toughness</option><option>Canny Acumen</option><option>Incredible Initiative</option><option>Diehard</option><option>Enter manually</option></select><small id="generalHint"></small><label id="acumenWrap">Expert proficiency<select id="acumen"><option>Will</option><option>Fortitude</option><option>Reflex</option><option>Perception</option></select></label></div>
+<label id="climateWrap">Environmental adaptation<select id="climate"><option>Cold</option><option>Heat</option></select></label><p id="originInfo"></p><div class="checks" id="originBoost"></div>
+ </div><div data-stage="1"><h3>02 &nbsp; Background</h3>
+<div class="grid"><label>Background<select id="historyChoice"></select></label><label id="customName" hidden>Custom background<input id="bgName" maxlength="160"></label><label>First boost<select id="firstBoost"></select></label><label>Free boost<select id="secondBoost"></select></label></div>
+<div class="grid"><label>Training<select id="bgSkill"></select></label><label>Lore topic<input id="bgLore" maxlength="80"></label><label>Background feat<input id="bgFeat" maxlength="100"></label></div>
+ </div><div data-stage="2"><h3>03 &nbsp; Class</h3><div class="grid"><label>Class<select id="job"></select></label><label><span id="pathLabel"></span><select id="pathChoice"></select></label><label id="socialChoice">Social skill<select id="social"></select></label></div>
+<p id="classTip"></p><p id="classInfo"></p><p id="classFeatures"></p>
+<div class="grid" id="study" hidden><label>Additional training<select id="studySkill"><option>Diplomacy</option><option>Society</option></select></label><label>Additional Lore<input id="studyLore" maxlength="80"></label></div>
+ </div><div data-stage="3"><h3>04 &nbsp; Four free boosts</h3><button id="suggest">Suggest ancestry and final boosts for my class</button><p id="boostInfo"></p><div class="checks" id="freeBoost"></div>
+ </div><div data-stage="4"><h3>05 &nbsp; Feats</h3><div class="grid"><label>Human feat<select id="humanFeat"><option>Enter manually</option><option>Natural Skill</option><option>Natural Ambition</option></select></label>
+<label>Class feat<select id="classFeat"></select></label><label id="bonusWrap" hidden>Additional class feat<select id="bonusFeat"></select></label></div>
+<div class="grid"><label id="specWrap">Specialization feat<select id="specialFeat"></select></label>
+<div id="generalMirror"><button id="editGeneral"></button></div></div>
+<div id="pickedFeats"></div><p id="featHint"></p><p id="manualHint"></p>
+<label>Manual feats and effects<textarea id="extraFeats" maxlength="3000" placeholder="Enter feat names and effects"></textarea></label>
+<small>Uses unarmored AC. Add gear and remaining heritage and feat effects on the finished sheet. The browser checks listed choices. Check manual entries with the GM.</small>
+</div>
+<div data-stage="5"><h3>06 &nbsp; Skills</h3><p id="skillInfo"></p><div class="checks" id="training"></div><button id="fillSkills">Suggest remaining skills</button><p><small>Granted skills are locked. Suggestions keep your picks up to the training limit.</small></p></div>
+</div>
+<div data-stage="6"><h3>Sheet preview</h3><p id="remaining"></p><pre id="summaryBuild"></pre></div><p role="status" id="buildMessage"></p>
+<button id="fixStep" hidden>Go to first incomplete step</button>
+<div class="row"><button id="prev">← Back</button><small id="draftInfo"></small><button class="primary" id="next">Next</button></div>
+<button id="applyBuild" class="primary">Use this character</button>
+</section>
+<section id="partyPanel" hidden><details open><summary>Party</summary><div class="grid" id="team"></div></details></section>
+<form id="sheet">
+<section><div class="row"><h2>Identity</h2><button type="button" id="inventoryLink">Inventory ↓</button></div><p id="sheetRule" hidden></p><div class="row"><img hidden id="face" width="84" height="84" style="object-fit:cover;border-radius:12px" alt="Character portrait"><label>Portrait · visible to party<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="clearFace" type="button" hidden>Remove portrait</button></div><div class="grid" id="identity"></div></section>
+<section><div class="row"><h2>Vitals</h2><div><button type="button" id="minus">−1 HP</button> <button type="button" id="plus">+1 HP</button></div></div><div class="grid" id="stats"></div><div id="effects"></div></section>
+<section><h2>Attribute modifiers</h2><div id="abilities" class="grid"></div></section>
+<details open><summary>Defences & movement</summary><div class="grid" id="defences"></div></details>
+<details><summary>Skills, feats & resources</summary><div id="features"></div></details>
+<section id="locker">
+<div class="row"><h2>Inventory</h2><div><button type="button" id="shopOpen" class="primary">Browse equipment</button> <button type="button" id="customOpen">Custom item</button></div></div>
+<div class="cargoTop"><div id="wallet"></div><div><small>Carried Bulk</small><strong id="load"></strong><progress id="loadBar" max="10" value="0"></progress></div><div><small>Worn armor</small><strong id="suit"></strong><span id="defenseInfo"></span></div></div>
+<p id="loadNote"></p><div id="stock"></div>
+<div class="row"><small id="tradeStatus" role="status"></small><button id="reverse" type="button" hidden>Undo last change</button></div>
+<details><summary>Armor training &amp; base values</summary><div id="armorRanks" class="grid"></div><small>Use the rank on your sheet. With armor equipped, AC and Speed are calculated. Unequip first to edit your base values. Apply conditional skill penalties manually.</small></details>
+</section>
+<details><summary>Other equipment &amp; campaign notes</summary><div id="gear"></div></details>
+
+</form>
+<section id="fileTools"><h2>Local character file</h2><p>One active character per browser profile. Save a JSON copy before switching devices or clearing browser data.</p>
+<button class="primary" id="download">Export JSON</button> <label class="button">Open JSON…<input hidden type="file" accept=".json,application/json" id="open"></label> <button id="standalone" hidden>Save offline app</button> <button id="retry">Sync now</button>
+<p><small>Opening a file replaces this sheet. While paired, changes sync to the GM automatically. The offline app has separate storage. Transfer edits back with JSON.</small></p></section>
+</div></main>
+<dialog id="shop" aria-labelledby="shopTitle">
+<div class="row"><h2 id="shopTitle">Equipment</h2><button id="shopClose">Done</button></div>
+<div class="row" id="tradeBar"><strong id="shopBalance"></strong><span id="shopLoad"></span></div>
+<div id="shopFilters">
+<div class="grid"><label>Search<input id="itemQuery" type="search" placeholder="Name or purpose"></label><label>Category<select id="itemGroup"></select></label></div>
+<div class="row"><div class="checks"><label><input type="checkbox" id="afford"> Affordable only</label></div><small id="shopCount"></small></div></div>
+<form id="customForm" hidden>
+<div class="grid"><label>Item name<input id="itemName" required maxlength="70"></label><label>Unit price · credits<input id="itemPrice" required type="number" min="0" max="999999" value="0"></label><label>Bulk per item<select id="itemBulk"><option value="0">Negligible</option><option value="1">L · Light</option></select></label></div>
+<label>Effect or description<textarea id="itemText" maxlength="300"></textarea></label>
+<div class="row"><label>Quantity<input id="itemQty" required type="number" min="1" max="999" value="1"></label><button class="primary">Add to inventory</button></div>
+<small>No credits deducted. Custom effects are manual. Paired sheets report additions to the GM.</small>
+</form>
+<div id="shopResults"></div><div class="row"><span id="shopMessage" role="status"></span><button id="shopUndo" hidden>Undo</button></div>
+</dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="row"><h2 id="libraryTitle">Level 1 feats</h2><button id="libraryClose">Close</button></div>
+<div class="grid"><label>Choose a slot<select id="featSlot"></select></label><label>Search feats<input type="search" id="featQuery" placeholder="Name, effect or prerequisite"></label></div>
+<div class="row"><div class="checks"><label><input type="checkbox" id="onlyReady"> Available only</label></div><small role="status" id="matchCount"></small></div>
+<div id="featResults"></div></dialog>
+<script>
+'use strict'
+const el=id=>document.getElementById(id),storageKey='starmap.companion.1',fields={},defaults={}
+function field(group,key,title,value='',min=-999,max=99999){
+ const label=document.createElement('label'),input=document.createElement(['features','gear'].includes(group)&&key!=='credits'?'textarea':'input')
+ label.textContent=key==='Spells & resources'?'Resources':title
+ if(typeof value==='number'){input.type='number';input.min=min;input.max=max;input.required=true}
+ else input.maxLength=key==='name'?80:input.tagName==='TEXTAREA'?6000:160
+ input.id=key;label.append(input);el(group).append(label);fields[key]=input;defaults[key]=value
+}
+for(const [k,t] of Object.entries({name:'Character name',class:'Class',ancestry:'Ancestry',heritage:'Heritage',background:'Background',player:'Player'}))field('identity',k,t)
+field('identity','level','Level',1,1,20)
+field('stats','hp','Current HP',1,0);field('stats','max','Max HP',1,1);field('stats','ac','AC',10,0)
+field('effects','conditions','Conditions & temporary effects')
+for(const k of ['STR','DEX','CON','INT','WIS','CHA'])field('abilities',k,k,0,-10,30)
+for(const k of ['Fortitude','Reflex','Will','Perception','Speed','Class DC'])field('defences',k,k,k==='Speed'?25:0)
+for(const k of ['Skills & lore','Languages','Feats & abilities','Spells & resources'])field('features',k,k)
+field('gear','credits','Credits',0,0,999999999)
+field('gear','Equipment','Untracked items & import notes · excluded from Bulk');field('gear','Notes','Campaign notes · visible to GM')
+const isGM=location.pathname==='/editor'&&location.hostname==='127.0.0.1'
+const [gmId,gmToken]=isGM?location.hash.slice(1).split('.'):['','']
+let state={sheet:{...defaults},rev:0,dirty:false},busy=false,problem='',invite=isGM?null:location.hash.slice(1),timer,offline=false
+if(!isGM)try{state=JSON.parse(localStorage.getItem(storageKey))||state}catch{el('notice').textContent='Cannot read local storage. Export a JSON copy before closing.'}
+if(invite&&location.protocol==="https:"){history.replaceState(null,'',location.pathname);el('pair').hidden=false}
+function persist(){
+ if(isGM)return
+ try{localStorage.setItem(storageKey,JSON.stringify(state));el('saved').textContent='Saved on device · '+new Date().toLocaleTimeString()}
+ catch{el('saved').textContent='Storage unavailable · export JSON now'}
+}
+function valid(s){
+ return (s?.portrait===undefined||isPortrait(s.portrait))&&packValid(s)&&typeof s.name==='string'&&s.name.trim()&&s.hp<=s.max&&JSON.stringify(s).length<=80000&&Object.entries(fields).every(([k,i])=>typeof defaults[k]==='number'?Number.isInteger(s[k])&&s[k]>=+i.min&&s[k]<=+i.max:typeof s[k]==='string'&&s[k].length<=i.maxLength)
+}
+function status(){
+ if(isGM){gmBar();return}
+ if(!el('pair').hidden)pairingStatus(el('pairMessage').textContent)
+ el('sync').textContent=!state.key?'Local only':state.other?'Review both versions':problem|| (offline?'Offline · will retry':state.dirty?'Waiting to back up':'GM backup · revision '+state.rev)
+ el('notice').textContent=state.dirty&&!valid(state.sheet)?'Enter a name, check the numbers and keep HP within the maximum to sync.':''
+ if(state.events?.length)el('sync').textContent+=' · '+state.events.length+' gear reports pending'
+ el('conflict').hidden=!state.other
+ el('remote').textContent=state.other?JSON.stringify(state.other.sheet,(k,v)=>k==='portrait'?'[Portrait]':v,2):''
+ el('retry').hidden=!state.key
+}
+function paintParty(rows=[]){
+ el('team').replaceChildren()
+ el('partyPanel').hidden=!rows.length
+ for(const r of rows){
+  const card=document.createElement('div'),name=document.createElement('strong')
+  card.style='padding:12px 0;overflow-wrap:anywhere'
+  if(r.portrait&&isPortrait(r.portrait)){
+   const img=document.createElement('img');img.src=r.portrait;img.alt=''
+   img.style='width:50px;height:50px;object-fit:cover;border-radius:8px;float:left;margin-right:10px';card.append(img)
+  }
+  name.textContent=r.name+(r.npc?' · NPC':'')
+  card.append(name,document.createElement('br'),[r.job,'Lv '+r.level,'HP '+r.hp+'/'+r.max,'AC '+r.ac].filter(Boolean).join(' · '))
+  el('team').append(card)
+ }
+}
+function isPortrait(v){return typeof v==='string'&&v.length<=32000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v)}
+function paintFace(){
+ const value=state.sheet.portrait
+ el('face').hidden=el('clearFace').hidden=!isPortrait(value)
+ if(isPortrait(value))el('face').src=value
+ else el('face').removeAttribute('src')
+}
+el('clearFace').onclick=()=>{delete state.sheet.portrait;paintFace();edit()}
+el('photo').onchange=async e=>{
+ const f=e.target.files[0],sheet=state.sheet;e.target.value=''
+ if(!f)return
+ try{
+  if(f.size>12000000||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
+  const img=await createImageBitmap(f),canvas=document.createElement('canvas')
+  try{
+   for(const size of [320,240,160,100]){
+    const ratio=Math.min(1,size/Math.max(img.width,img.height))
+    canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio))
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+    const data=canvas.toDataURL('image/jpeg',.78)
+    if(sheet!==state.sheet)return
+    if(isPortrait(data)){sheet.portrait=data;paintFace();edit();return}
+   }
+  }finally{img.close()}
+  throw Error()
+ }catch{alert('Choose a readable JPEG, PNG or WebP under 12 MB.')}
+}
+function show(){
+ paintFace()
+ el('sheetRule').textContent=state.sheet.proficiency||''
+ el('sheetRule').hidden=!state.sheet.proficiency
+ for(const [k,i] of Object.entries(fields))i.value=state.sheet[k]??''
+ undoTrade=null;tradeMessage('')
+ paintInventory();status()}
+function edit(){
+ for(const [k,i] of Object.entries(fields))state.sheet[k]=i.type==='number'?(i.value===''?null:+i.value):i.value
+ const bag=readPack(state.sheet)
+ if(bag.worn&&[state.sheet.DEX,state.sheet.STR,state.sheet.level].every(Number.isInteger)){
+  applySuit(state.sheet,bag)
+  el('ac').value=state.sheet.ac;el('Speed').value=state.sheet.Speed
+ }
+ paintInventory()
+ state.dirty=true
+ if(isGM){gmStatus='Changes are private until saved.';if(gmIncoming)gmReview(gmIncoming)}
+ persist();status();clearTimeout(timer);if(!isGM)timer=setTimeout(sync,550)
+}
+el('sheet').oninput=e=>{if(fields[e.target.id]===e.target)edit()};el('sheet').onsubmit=e=>e.preventDefault()
+for(const [id,n] of [['minus',-1],['plus',1]])el(id).onclick=()=>{el('hp').value=Math.max(0,Math.min(+el('max').value,+el('hp').value+n));edit()}
+async function request(body){
+ const r=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)})
+ return r.json()
+}
+function compare(r){
+ if(r.sheet&&!packValid(r.sheet)){problem='Could not read inventory. Check the GM backup.';return}
+ if(!r.sheet||JSON.stringify(r.sheet)===JSON.stringify(state.sheet)){state.rev=r.rev;state.dirty=!r.sheet&&!!state.sheet.name;return}
+ if(state.dirty)state.other={rev:r.rev,sheet:r.sheet}
+ else{state.sheet=r.sheet;state.rev=r.rev;show()}
+}
+let linkProof='',waitingForGM=false,pairTimer,privateLink=false,pairChoice='',available=false
+function pairingStatus(message){
+ el('pairMessage').textContent=message
+ el('join').disabled=busy||!available||!el('pairChoice').value||waitingForGM
+ el('pairChoice').disabled=waitingForGM||privateLink||busy
+ el('cancel').disabled=busy
+ for(const id of ['sheet','buildEntry','builder','fileTools'])el(id).inert=waitingForGM||busy
+}
+function updateChoice(){
+ const selected=el('pairChoice').value
+ el('join').textContent=selected==='new'?'Create new character':selected==='local'?'Pair local sheet':privateLink||selected===state.id?'Reconnect':'Request access'
+ const hint=!selected?'Choose your character. Ask your GM to check the ID if names match.':
+ selected==='new'?'Start a blank sheet. Any previous GM backup stays separate.':
+ selected==='local'?'Create a new GM record from this device’s unpaired sheet.':
+ privateLink?'This private link reconnects the saved character and replaces its earlier pairing.':
+ selected===state.id?'Resume the character already paired to this browser.':'The GM must confirm your request before the saved sheet opens.'
+ pairingStatus(hint)
+}
+async function getRoster(){
+ available=false
+ el('pairRetry').hidden=true
+ pairingStatus('Looking up characters…')
+ try{
+  const r=await request({action:'roster',code:invite})
+  if(el('pair').hidden)return
+  if(!Array.isArray(r.choices))throw Error(r.error||'Refresh the Companion and try again.')
+  const select=el('pairChoice')
+  privateLink=!!r.direct
+  select.replaceChildren()
+  if(!privateLink)select.add(new Option('Choose a character…',''))
+  for(const c of r.choices)select.add(new Option([c.name,c.job,c.level?'Level '+c.level:'','ID '+c.id.slice(-6),c.id===state.id?'This device':''].filter(Boolean).join(' · '),c.id))
+  if(!privateLink){
+   if(!state.key&&state.sheet.name)select.add(new Option('Pair local sheet · '+state.sheet.name,'local'))
+   select.add(new Option('Create a new character','new'))
+   if(r.choices.some(c=>c.id===state.id))select.value=state.id
+   else if(!r.choices.length)select.value=!state.key&&state.sheet.name?'local':'new'
+   else select.value=''
+  }
+  available=true;updateChoice()
+ }catch(e){el('pairRetry').hidden=false;pairingStatus(e.message+' Check Wi-Fi or ask for a new invite.')}
+}
+async function claimChoice(){
+ if(busy||el('pair').hidden||!available)return
+ const resuming=waitingForGM
+ if(!resuming){
+  pairChoice=el('pairChoice').value
+  if(!pairChoice)return
+  if(state.events?.length&&pairChoice!==state.id)return alert('Sync pending equipment reports before changing characters.')
+  if(pairChoice!=='local'&&pairChoice!==state.id&&(state.dirty||state.sheet.name||state.key)&&
+   !confirm('Switch the active sheet on this browser? Export your current JSON first to keep any local changes. Existing GM records will remain.'))return
+  linkProof=newReport('pair','',1).key
+ }
+ busy=true;pairingStatus(resuming?'Waiting for GM approval…':'Connecting…')
+ try{
+  const r=await request({action:'claim',code:invite,choice:pairChoice==='local'?'new':pairChoice,proof:linkProof,currentKey:state.id===pairChoice?state.key:undefined})
+  if(r.error||!r.waiting&&(!r.id||!r.key)){
+   waitingForGM=false;available=false;el('pairCode').hidden=true
+   el('pairRetry').hidden=false;pairingStatus(r.error||'Cannot pair. Ask the GM for a new invite.');return
+  }
+  if(r.waiting){
+   waitingForGM=true;el('pairCode').hidden=false;el('pairCode').textContent=r.pin
+   el('cancel').textContent='Cancel request'
+   pairingStatus('Show this code to your GM and keep this page open.')
+   pairTimer=setTimeout(claimChoice,2000);return
+  }
+  paintParty(r.party)
+  if(r.id===state.id){
+   state.key=r.key;state.restricted=r.restricted||[]
+   if(state.rev!==r.rev)compare(r)
+  }else{
+   const useLocal=pairChoice==='local'
+   state={sheet:useLocal?state.sheet:r.sheet||{...defaults},dirty:useLocal,id:r.id,key:r.key,rev:r.rev,restricted:r.restricted||[]}
+  }
+  waitingForGM=false;invite='';el('pair').hidden=true;problem='';offline=false;persist();show()
+  if(pairChoice==='new'&&!draft)startWizard(false)
+ }catch{
+  pairingStatus('Connection interrupted. Check your Wi-Fi.')
+  if(waitingForGM)pairTimer=setTimeout(claimChoice,3000)
+ }finally{
+  busy=false;pairingStatus(el('pairMessage').textContent)
+  if(el('pair').hidden)await sync()
+ }
+}
+el('pairChoice').onchange=updateChoice
+el('pairRetry').onclick=getRoster
+el('join').onclick=claimChoice
+el('cancel').onclick=async()=>{
+ if(busy)return
+ clearTimeout(pairTimer)
+ if(waitingForGM){
+  busy=true;pairingStatus('Cancelling…')
+  try{await request({action:'cancelPair',code:invite,proof:linkProof})}catch{}
+  busy=false;waitingForGM=false;el('pairCode').hidden=true;el('cancel').textContent='Dismiss'
+  await getRoster();return
+ }
+ el('pair').hidden=true;sync()
+}
+// Ship data belongs to the paired, live campaign. The local sheet, service
+// worker and JSON exports never store the selected dashboard or its images.
+let shipClient,shipModule
+function characterTab(){
+ shipClient?.stop()
+ el('characterView').hidden=el('ready').hidden=false
+ el('shipView').hidden=el('whichShip').hidden=true
+ el('shipTab').setAttribute('aria-pressed','false')
+ el('characterTab').setAttribute('aria-pressed','true')
+}
+function shipAvailable(available){
+ if(isGM)return
+ el('pairedTabs').hidden=!available
+ if(!available||shipClient&&!shipClient.matches())characterTab()
+}
+el('characterTab').onclick=characterTab
+el('shipTab').onclick=async()=>{
+ if(el('pairedTabs').hidden||!el('shipView').hidden)return
+ el('shipView').hidden=false;el('characterView').hidden=el('ready').hidden=true
+ el('shipTab').setAttribute('aria-pressed','true');el('characterTab').setAttribute('aria-pressed','false')
+ el('shipNotice').textContent='Connecting to the ship…'
+ try{
+  shipModule??=import('/ship-link.js')
+  const {playerShips}=await shipModule
+  if(el('shipView').hidden)return
+  shipClient??=playerShips({request,get:()=>state});shipClient.open()
+ }catch{
+  shipModule=null
+  el('shipNotice').textContent='Reconnect to the GM and refresh to open the ship.'
+  el('refreshShip').onclick=()=>{characterTab();el('shipTab').click()}
+ }
+}
+async function sync(){
+ if(state.other||!el('pair').hidden){paintParty();shipAvailable(false);return}
+ if(!state.key||busy)return
+ busy=true
+ const events=(state.events||[]).slice(0,200),send=(state.dirty||events.length>0)&&valid(state.sheet),before=JSON.stringify(state.sheet)
+ try{
+  const r=await request({action:send?'save':'read',id:state.id,key:state.key,rev:state.rev,events:send?events:undefined,sheet:send?state.sheet:undefined})
+  paintParty(r.party)
+  offline=false;problem=r.error||''
+  shipAvailable(!problem&&r.shipLink&&location.protocol==='https:')
+  if(!problem){
+   if(Array.isArray(r.restricted)&&JSON.stringify(state.restricted)!==JSON.stringify(r.restricted)){
+    state.restricted=r.restricted;persist()
+    if(el('shop').open)paintShop()
+   }
+   if(send&&!r.conflict){
+    if(r.reported)state.events=(state.events||[]).slice(events.length)
+    else if(events.length){problem='Restart GM server for notifications';state.events=[]}
+    state.rev=r.rev;state.dirty=before!==JSON.stringify(state.sheet);persist()}
+   else if(r.rev!==state.rev){compare(r);persist()}
+  }
+ }catch{paintParty();offline=true;shipAvailable(false)}finally{busy=false;status()}
+}
+for(const id of ['push','pull'])el(id).onclick=()=>{
+ if(!confirm(id==='pull'?'Replace this local sheet with the GM backup?':'Replace the GM backup with this local sheet?'))return
+ if(id==='pull'){state.sheet=state.other.sheet;state.events=[]}
+ state.rev=state.other.rev;delete state.other;state.dirty=id==='push';persist();show();sync()
+}
+function download(name,blob){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+el('download').onclick=()=>download((state.sheet.name||'Player')+'.character.json',new Blob([JSON.stringify({format:'starmap-character-1',sheet:state.sheet},null,2)],{type:'application/json'}))
+// Level-one profiles. Rank bonuses exclude level. Order: Fortitude, Reflex, Will, Perception.
+const attributes=['STR','DEX','CON','INT','WIS','CHA']
+const profiles={
+ Mechanic:['INT',8,[4,4,2,4],2,{'Drone':'','Mine':'','Turret':''}],
+ Envoy:['CHA',8,[2,4,4,2],6,{'From the Front':'Athletics','From the Shadows':'Stealth','Guns Blazing':'Acrobatics','In the Spotlight':'Performance','Infosphere Director':'Computers','Through Desperate Times':'Medicine'}],
+ Operative:['DEX',8,[2,4,4,4],3,{Ghost:'Deception',Infiltrator:'Computers',Skirmisher:'Acrobatics',Sniper:'Stealth',Striker:'Athletics'}],
+ Soldier:['CON',10,[4,2,4,2],3,{'Action Hero':'','Armor Storm':'',Bombard:'','Close Quarters':'','Erudite Warrior':''}]
+}
+const origins={Human:[8,25,[]]}
+const features={
+ Mechanic:['Custom Rig','Modify','Exocortex'],
+ Envoy:['Envoy Directives','Leadership Style'],
+ Operative:['Sharpshooter','Aim 1d4','Specialization'],
+ Soldier:['Suppressing Fire','Primary Target','Fighting Style','Walking Armory']
+}
+const featList={Mechanic:['High-Tech Medic','Critical Explosion'],Envoy:['Size Up'],Operative:['Keep Them In Your Sights','Scope Sight'],Soldier:['Pin Down']}
+const withoutLevel=()=>el('withoutLevel').checked
+const proficiencyMode=()=>withoutLevel()?'Proficiency Without Level':'Standard proficiency'
+const backgrounds={
+ Hacker:[['DEX','INT'],'Computers','Infosphere','Phreaker'],
+ 'Back-Alley Doctor':[['CON','WIS'],'Medicine','Underworld','Risky Surgery'],
+ Cleaner:[['DEX','CHA'],'Deception','Underworld','Without a Trace'],
+ Courier:[['DEX','INT'],'Society','','Glean Contents'],
+ 'Taxi Driver':[['DEX','WIS'],'Piloting','','Express Driver'],
+ 'Tech Delver':[['DEX','INT'],'Computers','','Additional Lore'],
+ 'Custom': [attributes,'','','']
+}
+const skillKeys={Acrobatics:'DEX',Athletics:'STR',Computers:'INT',Crafting:'INT',Deception:'CHA',Diplomacy:'CHA',Intimidation:'CHA',Medicine:'WIS',Nature:'WIS',Performance:'CHA',Piloting:'DEX',Society:'INT',Stealth:'DEX',Survival:'WIS',Thievery:'DEX'}
+const signed=v=>v>=0?'+'+v:String(v)
+const rankBonus=(r,l)=>withoutLevel()?(r||-2):(r?l+r:0)
+function scores(sheet,ranks,key){
+ const l=sheet.level
+ for(const [i,k] of ['Fortitude','Reflex','Will','Perception','Class DC'].entries()){
+  const r=ranks[i]
+  if(![0,2,4,6,8].includes(r))throw Error('Missing or invalid proficiency for '+k)
+  sheet[k]=(i===4?10:0)+sheet[['CON','DEX','WIS','WIS',key][i]]+rankBonus(r,l)
+ }
+}
+function skillText(s,ranks,lores){
+ const lines=[]
+ for(const [k,stat] of Object.entries(skillKeys)){
+  const rank=ranks[k.toLowerCase()]??0
+  if(![0,2,4,6,8].includes(rank))throw Error('Invalid skill rank')
+  lines.push(k+' '+signed(s[stat]+rankBonus(rank,s.level))+(rank?'':' (untrained)'))
+ }
+ for(const [name,r] of lores){
+  if(typeof name!=='string'||![0,2,4,6,8].includes(r))throw Error('Invalid lore entry')
+  lines.push(name+' Lore '+signed(s.INT+rankBonus(r,s.level)))
+ }
+ return lines.join('\n')
+}
+function hephaistos(data,mods){
+ const b=data.build
+ if(data.success===false||!b||typeof b.class!=='string'||!Object.hasOwn(profiles,b.class))throw Error('This campaign supports Envoy, Mechanic, Operative and Soldier.')
+ if(typeof b.ancestry!=='string'||b.ancestry.trim().toLowerCase()!=='human')throw Error('This campaign currently accepts Human characters only.')
+ if(b.spellCasters?.length||b.rituals?.length||b.focusPoints>0)throw Error('This character includes spellcasting, rituals or focus points. Remove them in Hephaistos first.')
+ const s={...defaults,proficiency:proficiencyMode()},a=b.attributes,p=b.proficiencies
+ for(const k of ['name','class','ancestry','heritage','background','level'])s[k]=b[k]??defaults[k]
+ if(!Number.isInteger(b.level)||!p||!a||!Number.isInteger(a.ancestryhp)||!Number.isInteger(a.classhp)||!Number.isInteger(a.speed))throw Error('Missing level, HP, speed or proficiency information.')
+ for(const k of attributes){
+  const raw=b.abilities?.[k.toLowerCase()]
+  if(!Number.isInteger(raw)||raw<1||raw>40)throw Error('Expected Hephaistos ability scores.')
+  s[k]=mods?.[k]??Math.floor((raw-10)/2)
+ }
+ const key=profiles[b.class][0]
+ scores(s,[p.fortitude,p.reflex,p.will,p.perception,p.classDC],key)
+ s.max=s.hp=a.ancestryhp+(a.bonushp??0)+s.level*(a.classhp+s.CON+(a.bonushpPerLevel??0))
+ s.Speed=a.speed+(a.speedBonus??0)
+ const unarmored=10+s.DEX+rankBonus(p.unarmored??2,s.level)
+ const exported=b.acTotal?.acTotal,prof=b.acTotal?.acProfBonus
+ const notes=['Full HP assumed. Check equipment, credits and temporary bonuses.']
+ if(!b.armor?.length){
+  const baseDex=Math.floor((b.abilities.dex-10)/2)
+  const rank=p.unarmored??2
+  const known=Number.isInteger(prof)?prof:exported-10-baseDex
+  const offset=Number.isInteger(exported)&&[rank,rank+s.level,-2].includes(known)?exported-10-baseDex-known:0
+  s.ac=unarmored+offset
+ }else{
+  const ranks=['light','medium','heavy'].map(k=>p[k]).filter(r=>[2,4,6,8].includes(r))
+  const matches=[...new Set(ranks.filter(r=>prof===r||prof===r+s.level))]
+  if(Number.isInteger(exported)&&matches.length===1)s.ac=exported-prof+rankBonus(matches[0],s.level)
+  else if(Number.isInteger(exported)){s.ac=exported;notes.push('Armor rank unclear. Verify the exported AC manually.')}
+  else throw Error('Missing armor class in export.')
+  notes.push('Review armor and Dexterity cap after changing modifiers.')
+ }
+ if(Number.isInteger(exported)&&exported!==s.ac)notes.push('Exported AC '+exported+' → '+s.ac+' for these settings.')
+ if(s.level>1)notes.push('HP uses the current CON modifier for every level. Review progression and feat effects.')
+ const list=v=>Array.isArray(v)?v:[]
+ const item=x=>Array.isArray(x)?x.filter(v=>v!=null&&v!=='').join(' · '):typeof x==='string'?x:x?.display||x?.name||''
+ s['Skills & lore']=skillText(s,p,list(b.lores))
+ s.Languages=list(b.languages).join(', ')
+ s['Feats & abilities']=[...new Set([...features[b.class],...list(b.specials),...list(b.feats)].map(item).filter(Boolean))].join('\n')
+ const unmatched=importPack(s,b)
+ if(list(b.armor).length)notes.push('Imported armor starts unequipped. Check base AC and Speed before equipping.')
+ s.Equipment=[...unmatched,...list(b.weapons)].map(item).filter(Boolean).join('\n')
+ const money=Object.entries(b.money||{}).filter(([,v])=>Number.isFinite(v)&&v)
+ if(money.length)s.Equipment+='\nExported funds · '+money.map(([k,v])=>v+' '+k).join(', ')
+ if(Number.isInteger(b.money?.credits))s.credits=b.money.credits
+ if(!valid(s))throw Error('The export has invalid or oversized fields. No sheet was changed.')
+ return {s,notes}
+}
+const builder=el('builder'),choices=el('choices')
+let source=null,preview=null
+function options(id,items,selected){
+ const e=el(id);e.replaceChildren(...items.map(x=>new Option(x,x)))
+ if(items.includes(selected))e.value=selected
+}
+function tickList(id,items,selected){
+ const target=el(id);target.replaceChildren()
+ for(const k of items){
+  const label=document.createElement('label'),box=document.createElement('input')
+  box.type='checkbox';box.value=k;box.checked=selected.includes(k)
+  label.append(box,' '+k);target.append(label)
+ }
+}
+const checked=id=>Array.from(el(id).querySelectorAll('input:checked'),i=>i.value)
+const val=id=>el(id).value.trim()
+function setupClass(){
+ const c=val('job')
+ options('classFeat',['Enter manually',...featList[c]])
+ options('bonusFeat',['Enter manually',...featList[c]])
+ el('classFeatures').textContent=features[c].join(' · ')
+ options('pathChoice',Object.keys(profiles[c][4]))
+ el('socialChoice').hidden=c!=='Envoy'
+ el('pathLabel').textContent={Mechanic:'Exocortex',Envoy:'Leadership style',Operative:'Specialization',Soldier:'Fighting style'}[c]
+}
+function setupOrigin(){
+ const [hp,speed,fixed,flaw]=origins[val('originChoice')]
+ el('originInfo').textContent=hp+' HP · '+speed+' ft · '+(flaw?fixed.join(' + ')+' · −1 '+flaw+' · pick one more':'Pick two boosts')
+ tickList('originBoost',attributes.filter(k=>!fixed.includes(k)),attributes.filter(k=>!fixed.includes(k)).slice(0,flaw?1:2))
+}
+function setupBackground(){
+ const [boost,skill,lore,feat]=backgrounds[val('historyChoice')]
+ options('firstBoost',boost)
+ options('secondBoost',attributes.filter(k=>k!==val('firstBoost')),'WIS')
+ options('bgSkill',Object.keys(skillKeys),skill)
+ el('bgSkill').disabled=!!skill;el('bgLore').value=lore;el('bgLore').readOnly=!!lore
+ el('bgFeat').value=feat;el('bgFeat').readOnly=!!feat
+ el('customName').hidden=!!skill
+}
+function createDraft(){
+ const c=val('job'),o=val('originChoice'),bg=val('historyChoice'),style=val('pathChoice')
+ const [key,hp,ranks,count,paths]=profiles[c],[base,speed,fixed,flaw]=origins[o]
+ const s={...defaults,credits:150,proficiency:proficiencyMode(),class:c,ancestry:o,Speed:speed,background:bg==='Custom'?val('bgName'):bg,heritage:val('heritageChoice')}
+ const heritage=s.heritage,versatile=heritage==='Versatile Human',pioneer=heritage==='Pioneer Human'
+ el('generalWrap').hidden=!versatile
+ el('climateWrap').hidden=!pioneer
+ el('heritageWrap').hidden=heritage!=='Custom'
+ el('heritageHint').textContent=heritageRules[heritage]
+ el('classTip').textContent=classTips[c]
+ if(heritage==='Custom')s.heritage=val('customHeritage')
+ const general=versatile?val('generalFeat'):''
+ el('acumenWrap').hidden=general!=='Canny Acumen'
+ el('generalHint').textContent=findFeat(general)?.text||'Describe this feat in the Feats step.'
+ if(general==='Fleet')s.Speed+=5
+ const extra=checked('originBoost'),free=checked('freeBoost'),notes=[]
+ if(!s.heritage)notes.push('Enter your heritage.')
+ if(extra.length!==(flaw?1:2))notes.push('Choose '+(flaw?1:2)+' ancestry boosts.')
+ if(free.length!==4)notes.push('Choose four final boosts.')
+ if(!s.background)notes.push('Name your custom background.')
+ if(!val('bgLore'))notes.push('Choose a Lore topic for the background.')
+ if(flaw)s[flaw]--
+ for(const k of [...fixed,...extra,val('firstBoost'),val('secondBoost'),key,...free])s[k]++
+ s.hp=s.max=base+hp+s.CON+(general==='Toughness'?1:0);s.ac=10+rankBonus(2,s.level)+s.DEX
+ const adjusted=[...ranks,2]
+ if(general==='Canny Acumen')adjusted[['Fortitude','Reflex','Will','Perception'].indexOf(val('acumen'))]=4
+ scores(s,adjusted,key)
+ const erudite=c==='Soldier'&&style==='Erudite Warrior'
+ el('study').hidden=!erudite
+ const lores=[[val('bgLore'),2]]
+ if(erudite){
+  if(!val('studyLore')||val('studyLore').toLowerCase()===val('bgLore').toLowerCase())notes.push('Choose a different Lore topic for Erudite Warrior.')
+  lores.push([val('studyLore'),2])
+ }
+ const trained=[pioneer?'Survival':heritage==='Hylki Human'?'Athletics':'',erudite?val('studySkill'):'',val('bgSkill'),paths[style],...(c==='Mechanic'?['Computers','Crafting']:c==='Soldier'?['Intimidation']:c==='Envoy'?[val('social')]:[])].filter(Boolean)
+ const ancestryFeat=val('humanFeat'),ambition=ancestryFeat==='Natural Ambition'
+ el('bonusWrap').hidden=!ambition
+ const addSkills=(ancestryFeat==='Natural Skill'?2:0)+(s.heritage.toLowerCase()==='skilled human'?1:0)
+ const locked=new Set(trained),budget=count+s.INT+trained.length-locked.size+addSkills
+ const feats=[c==='Operative'?val('specialFeat'):'',general==='Canny Acumen'?general+' · '+val('acumen'):general,pioneer?'Pioneer · '+val('climate'):'',heritage==='Hylki Human'?'Quick Jump':'',heritage==='Cataclyst Human'?heritageRules[heritage]:'',ancestryFeat,val('classFeat'),ambition?val('bonusFeat'):''].filter(f=>f&&f!=='Enter manually')
+
+ el('featHint').textContent='Extra training from Human choices · '+addSkills+(ambition?' · Choose another level 1 class feat.':'')
+
+ const picks=checked('training').filter(k=>!locked.has(k))
+ for(const box of el('training').querySelectorAll('input')){
+  box.disabled=locked.has(box.value)
+  if(box.disabled)box.checked=false
+  const k=box.value,stat=skillKeys[k]
+  const bonus=s[stat]+rankBonus(box.disabled||box.checked?2:0,1)
+  box.parentElement.lastChild.textContent=' '+k+' '+signed(bonus)+(box.disabled?' ✓':'')
+  box.parentElement.title=stat+' · '+(box.disabled?'Granted':box.checked?'Trained':'Untrained')
+ }
+ el('training').dataset.budget=budget
+ el('skillInfo').textContent='Granted · '+[...locked].join(', ')+'   /   Additional · '+picks.length+' of '+budget
+ if(picks.length!==budget)notes.push((picks.length<budget?'Choose ':'Remove ')+Math.abs(budget-picks.length)+' trained skill'+(Math.abs(budget-picks.length)===1?'':'s')+'.')
+ checkFeats(s,notes,new Set([...locked,...picks]))
+ s['Skills & lore']=skillText(s,Object.fromEntries([...locked,...picks].map(k=>[k.toLowerCase(),2])),lores)
+ s['Feats & abilities']=[...features[c],style,val('bgFeat'),...feats,val('extraFeats')].filter(Boolean).join('\n')
+ s.Languages=val('spoken')
+ if(c==='Mechanic')s.Equipment='Custom Rig'
+ el('classInfo').textContent=key+' boost · '+hp+' HP + CON · '+count+' skills + INT'
+ return {s,notes}
+}
+function refreshBuild(){
+ el('ruleHint').textContent=withoutLevel()?'Untrained −2 · Trained +2 · Expert +4 · Master +6 · Legendary +8':'Untrained +0 · Add character level to trained or better ranks.'
+ preview=null;el('applyBuild').disabled=true
+ try{
+  const {s,notes}=source?hephaistos(source,Object.fromEntries(attributes.map(k=>[k,el('import'+k).valueAsNumber]))):createDraft()
+  s.name=val('buildName');s.player=val('buildPlayer')
+  if(source&&val('initialHP')!==''){
+   s.hp=el('initialHP').valueAsNumber
+   if(!Number.isInteger(s.hp)||s.hp<0||s.hp>s.max)notes.unshift('Current HP must be between 0 and '+s.max+'.')
+   else notes[0]=notes[0].replace('Full HP assumed. ','')
+  }
+  const missing=!s.name||!valid(s)||(!source&&notes.length>0)
+  if(!s.name)notes.unshift('Enter a character name.')
+  el('buildMessage').textContent=notes.join(' ')
+  el('summaryBuild').textContent=[
+   proficiencyMode()+' · '+s.credits+' credits',
+   [s.name||'Unnamed',s.ancestry,s.heritage,s.background,s.class,'Level '+s.level].filter(Boolean).join(' · '),
+   attributes.map(k=>k+' '+signed(s[k])).join('   '),
+   'HP '+s.hp+' / '+s.max+'   AC '+s.ac+'   Speed '+s.Speed+' ft   Class DC '+s['Class DC'],
+   ['Fortitude','Reflex','Will','Perception'].map(k=>k+' '+signed(s[k])).join('   '),
+   s['Skills & lore'].replaceAll('\n',' · '),s['Feats & abilities'],s.Languages,readPack(s).items.map(i=>i.name+' × '+i.qty).join(', '),s.Equipment
+  ].filter(Boolean).join('\n')
+  drawGuide(s,notes)
+  if(!missing){preview=s;el('applyBuild').disabled=false}
+ }catch(e){el('buildMessage').textContent=e.message;el('summaryBuild').textContent=''}
+}
+function startBuild(data=null,saved=null){
+ const imported=data?hephaistos(data).s:null
+ source=data
+ el('startHealth').hidden=!data
+ el('initialHP').value=''
+ el('initialHP').placeholder=imported?'Full · '+imported.max:''
+ const breakdown=data?.build?.abilities?.breakdown
+ const groups=breakdown?[['Ancestry',breakdown.ancestryBoosts],['Free ancestry',breakdown.ancestryFree],['Flaws',breakdown.ancestryFlaws],['Background',breakdown.backgroundBoosts],['Class',breakdown.classBoosts],...Object.entries(breakdown.mapLevelledBoosts||{}).map(([level,values])=>['Level '+level,values])]:[]
+ el('historyImport').textContent=groups.filter(([,v])=>Array.isArray(v)&&v.length).map(([label,v])=>label+' · '+v.join(', ').toUpperCase()).join('\n')
+ el('importRecord').hidden=!el('historyImport').textContent
+ if(!saved){el('buildName').value=imported?.name||'';el('buildPlayer').value=state.sheet.player||''}
+ choices.hidden=!!data;el('importMods').hidden=!data
+ if(imported)for(const k of attributes)el('import'+k).value=imported[k]
+ el('builderTitle').textContent=data?'Review Hephaistos character':'Build a level 1 character'
+ builder.hidden=false;el('sheet').hidden=true;el('buildEntry').hidden=true;el('fileTools').hidden=true
+ el('fixStep').hidden=true;el('remaining').textContent=''
+ el('cancelBuild').textContent=data?'Cancel':'Save & close'
+ go(saved?.step||0)
+ if(!saved)el('buildName').focus()
+}
+options('originChoice',Object.keys(origins));options('job',Object.keys(profiles));options('historyChoice',Object.keys(backgrounds))
+options('social',['Deception','Diplomacy','Intimidation'])
+setupOrigin();setupClass();setupBackground()
+tickList('freeBoost',attributes,['DEX','CON','INT','WIS']);tickList('training',Object.keys(skillKeys),[])
+for(const k of attributes){
+ const label=document.createElement('label'),i=document.createElement('input')
+ i.id='import'+k;i.type='number';i.min=-10;i.max=30;label.append(k,i);el('importMods').append(label)
+}
+// Guided creation stays separate from the paired sheet until the final confirmation.
+const stepNames=['Identity','Background','Class','Boosts','Feats','Skills','Review']
+const draftKey=storageKey+'.draft'
+const panes=Array.from(builder.querySelectorAll('[data-stage]'))
+let step=0,problems=[],draft=null
+const generalHelp={
+ Fleet:'Increase Speed by 5 ft.',
+ Toughness:'Gain 1 HP at level 1 and reduce recovery check difficulty by 1.',
+ 'Canny Acumen':'Raise one save or Perception to expert. Choose a trained statistic to see an increase.',
+ 'Incredible Initiative':'Gain a +2 circumstance bonus to initiative rolls.',
+ Diehard:'Your dying threshold increases to 5.'
+}
+const heritageRules={
+ 'Skilled Human':'Train one extra skill of your choice.',
+ 'Versatile Human':'Choose a general feat. Fleet and Toughness update your totals.',
+ 'Pioneer Human':'Gain Survival and reduce the severity of either heat or cold by one step.',
+ 'Hylki Human':'Gain Athletics and Quick Jump. If already trained, choose a different skill.',
+ 'Cataclyst Human':'Scouting grants +2 to initiative. You may Stand or Step as a reaction when rolling initiative.',
+ Custom:'Enter your campaign heritage and record any extra effects under Feats.'
+}
+const classTips={
+ Mechanic:'Intelligence · Technical specialist with Computers, Crafting and a custom rig.',
+ Envoy:'Charisma · Lead the team with directives and a social skill of your choice.',
+ Operative:'Dexterity · Pick a specialization for a trained skill and a matching skill feat.',
+ Soldier:'Constitution · Start with Intimidation and a fighting style.'
+}
+function buildNav(){
+ options('heritageChoice',Object.keys(heritageRules))
+ for(const [index,title] of stepNames.entries()){
+  const button=document.createElement('button')
+  button.type='button';button.onclick=()=>go(index)
+  button.textContent=title;el('steps').append(button)
+ }
+ try{draft=JSON.parse(localStorage.getItem(draftKey))}catch{}
+ el('resume').hidden=!draft
+}
+function go(index,scroll=true){
+ step=index
+ panes.forEach(p=>p.hidden=source?false:+p.dataset.stage!==step)
+ el('steps').hidden=!!source
+ el('prev').hidden=!!source||!step
+ el('next').hidden=!!source||step===6
+ el('applyBuild').hidden=!source&&step!==6
+ el('next').textContent='Next · '+(stepNames[step+1]||'Review')+' →'
+ el('draftInfo').hidden=!!source
+ refreshBuild()
+ if(!source)saveDraft()
+ if(scroll)builder.scrollIntoView?.({block:'start'})
+}
+function saveDraft(){
+ if(source||builder.hidden)return
+ const inputs={}
+ for(const i of builder.querySelectorAll('input[id],textarea[id],select[id]')){
+  if(i.id.startsWith('import')||i.id==='initialHP')continue
+  inputs[i.id]=i.type==='checkbox'?i.checked:i.value
+ }
+ draft={step,inputs,ticks:['originBoost','freeBoost','training'].map(checked)}
+ try{
+  localStorage.setItem(draftKey,JSON.stringify(draft))
+  el('draftInfo').textContent='Draft saved on this device · not shared'
+  el('resume').hidden=false
+ }catch{el('draftInfo').textContent='Draft storage unavailable · keep this tab open'}
+}
+function startWizard(resume){
+ if(!resume&&draft&&!confirm('Replace the unfinished draft? The active sheet will stay unchanged.'))return
+ const saved=resume?draft:null
+ for(const i of builder.querySelectorAll('input,textarea,select')){
+  if(i.type==='checkbox')i.checked=i.defaultChecked
+  else if(i.tagName==='SELECT')i.selectedIndex=0
+  else i.value=''
+ }
+ setupClass();setupOrigin();setupBackground()
+ tickList('freeBoost',attributes,['DEX','CON','INT','WIS'])
+ if(saved){
+  const f=saved.inputs
+  el('job').value=f.job;setupClass()
+  el('historyChoice').value=f.historyChoice;setupBackground()
+  options('secondBoost',attributes.filter(a=>a!==f.firstBoost),f.secondBoost)
+  for(const [k,v] of Object.entries(f)){
+   const i=el(k)
+   if(!i||!builder.contains(i))continue
+   if(i.type==='checkbox')i.checked=v
+   else i.value=v
+  }
+  ;['originBoost','freeBoost','training'].forEach((id,n)=>{
+   for(const i of el(id).querySelectorAll('input'))i.checked=saved.ticks[n].includes(i.value)
+  })
+ }
+ startBuild(null,saved)
+}
+function drawGuide(s,notes){
+ el('miniName').textContent=(s.name||'New character')+' · '+s.class
+ el('miniStats').textContent='HP '+s.max+'   AC '+s.ac+'   DC '+s['Class DC']+'   '+s.Speed+' ft'
+ el('miniMods').textContent=attributes.map(k=>k+' '+signed(s[k])).join('   ')
+ if(source)return
+ el('boostInfo').textContent=checked('freeBoost').length+' of 4 selected · '+profiles[s.class][0]+' is your class attribute.'
+ problems=stepNames.map(()=>[])
+ for(const message of notes){
+  const n=/feat ·/.test(message)?4:/background|for the background/.test(message)?1:/Erudite/.test(message)?2:/four final/.test(message)?3:/feat/.test(message)?4:/trained skill/.test(message)?5:0
+  problems[n].push(message)
+ }
+ const manual=[]
+ if(val('humanFeat')==='Enter manually')manual.push('Human feat')
+ if(val('classFeat')==='Enter manually'||(!el('bonusWrap').hidden&&val('bonusFeat')==='Enter manually'))manual.push('class feat')
+ if(val('heritageChoice')==='Versatile Human'&&val('generalFeat')==='Enter manually')manual.push('general feat')
+ if(s.class==='Operative'&&val('specialFeat')==='Enter manually')manual.push('specialization skill feat')
+ el('manualHint').textContent=manual.length?'Enter by hand · '+manual.join(', '):'Optional notes and additional feat effects'
+ el('remaining').textContent=manual.length&&!val('extraFeats')?'Still manual · '+manual.join(', '):''
+ for(const [n,b] of Array.from(el('steps').children).entries()){
+  b.setAttribute('aria-current',n===step?'step':'false')
+  b.textContent=(n===6?'':problems[n].length?'○ ':'✓ ')+stepNames[n]
+ }
+ el('fixStep').hidden=step!==6||!notes.length
+ el('next').disabled=!!problems[step].length
+ el('buildMessage').textContent=step===6?notes.join(' '):problems[step].join(' ')
+}
+function recommend(){
+ const key=profiles[val('job')][0]
+ const priorities=[...new Set([key,'DEX','CON','WIS','INT','CHA','STR'])]
+ for(const id of ['originBoost','freeBoost']){
+  for(const i of el(id).querySelectorAll('input'))i.checked=priorities.slice(0,id==='originBoost'?2:4).includes(i.value)
+ }
+ refreshBuild();saveDraft()
+}
+function fillSkills(){
+ const c=val('job')
+ const pref={Mechanic:['Piloting','Medicine','Society','Thievery'],Soldier:['Athletics','Medicine','Survival','Piloting'],Operative:['Stealth','Thievery','Acrobatics','Computers'],Envoy:['Diplomacy','Deception','Society','Medicine']}[c]
+ const boxes=Array.from(el('training').querySelectorAll('input')).filter(i=>!i.disabled)
+ const sorted=[...new Set([...boxes.filter(i=>i.checked).map(i=>i.value),...pref,...boxes.map(i=>i.value)])].filter(k=>boxes.some(i=>i.value===k))
+ for(const i of boxes)i.checked=sorted.slice(0,+el('training').dataset.budget).includes(i.value)
+ refreshBuild();saveDraft()
+}
+el('suggest').onclick=recommend
+el('fillSkills').onclick=fillSkills
+el('prev').onclick=()=>go(step-1)
+el('next').onclick=()=>go(step+1)
+el('fixStep').onclick=()=>go(problems.findIndex(a=>a.length))
+el('resume').onclick=()=>startWizard(true)
+buildNav()
+// The catalogue is embedded in the standalone file. No network requests during creation.
+const skillFeats={
+ 'Battle Medicine':['Medicine','Treat an injury during an encounter using a Medicine check.'],
+ 'Cat Fall':['Acrobatics','Reduce the effective distance of a fall. Better Acrobatics ranks improve the benefit.'],
+ 'Intimidating Glare':['Intimidation','Demoralize with a look, avoiding the language penalty.'],
+ 'Quick Jump':['Athletics','Make a high or long jump with one action and no running start.']
+}
+const classDescriptions={
+ 'High-Tech Medic':'Store healing supplies in your custom rig and gain medical modifications. The Healbot option needs a drone.',
+ 'Critical Explosion':'A failed save against your mine also causes persistent damage.',
+ 'Size Up':'Study an individual to gain situational bonuses on social, Perception and Recall Knowledge checks about them.',
+ 'Scope Sight':'Activate a sight upgrade as part of Aim.',
+ 'Keep Them In Your Sights':'Keep Aim benefits through the second range increment.',
+ 'Pin Down':'React to a successful save against Area Fire or Auto-Fire. A failed Will save can leave the target suppressed.'
+}
+const catalogue=[
+ {name:'Natural Skill',group:'Human',text:'Train two additional skills. Your Skills allowance increases automatically.'},
+ {name:'Natural Ambition',group:'Human',text:'Choose a second, different level 1 class feat. Its prerequisites still apply.'},
+ ...Object.entries(featList).flatMap(([group,names])=>names.map(name=>({name,group,text:classDescriptions[name],path:name==='Critical Explosion'?'Mine':null}))),
+ ...Object.entries(generalHelp).map(([name,text])=>({name,text,group:'General'})),
+ ...Object.entries(skillFeats).map(([name,[skill,text]])=>({name,skill,text,group:'Skill'})),
+ ...Object.keys(skillKeys).map(skill=>({name:'Assurance · '+skill,skill,group:'Skill',text:'Instead of rolling '+skill+', take 10 plus proficiency. Ignore other bonuses and penalties.'}))
+]
+const slots={humanFeat:'Human feat',classFeat:'Class feat',bonusFeat:'Extra class feat',generalFeat:'General feat',specialFeat:'Specialization feat'}
+const findFeat=name=>catalogue.find(f=>f.name===name)
+let trainedSkills=new Set()
+function slotActive(slot){
+ if(slot==='bonusFeat')return val('humanFeat')==='Natural Ambition'
+ if(slot==='generalFeat')return val('heritageChoice')==='Versatile Human'
+ if(slot==='specialFeat')return val('job')==='Operative'
+ return true
+}
+function requires(f){
+ return [f.group==='Skill'?'Trained in '+f.skill:f.group,f.path&&f.path+' exocortex'].filter(Boolean).join(' · ')
+}
+function blockReason(f,slot){
+ if(!slotActive(slot))return {bonusFeat:'Choose Natural Ambition first.',generalFeat:'Choose Versatile Human in Identity.',specialFeat:'Choose Operative in Class.'}[slot]
+ const c=val('job'),style=val('pathChoice')
+ if(f.group==='Skill'){
+  if(slot==='specialFeat'){
+   const skill=profiles.Operative[4][style]
+   if(f.skill!==skill)return style+' grants a '+skill+' feat. Change specialization in Class.'
+  }else if(slot!=='generalFeat')return 'Use a general or specialization feat slot.'
+  if(!trainedSkills.has(f.skill))return 'Train '+f.skill+' in Skills first.'
+  if(f.name==='Quick Jump'&&val('heritageChoice')==='Hylki Human')return 'Already granted by Hylki Human.'
+ }else if(f.group==='General'){
+  if(slot!=='generalFeat')return 'Requires the general feat slot.'
+ }else if(f.group==='Human'){
+  if(slot!=='humanFeat')return 'Requires the Human feat slot.'
+ }else{
+  if(slot!=='classFeat'&&slot!=='bonusFeat')return 'Requires a class feat slot.'
+  if(c!==f.group)return 'Choose '+f.group+' in Class.'
+  if(f.path&&style!==f.path)return 'Choose the '+f.path+' exocortex in Class.'
+ }
+ if(val('bgFeat').toLowerCase()===f.name.toLowerCase())return 'Already granted by your background.'
+ for(const other of Object.keys(slots)){
+  if(other!==slot&&slotActive(other)&&val(other)===f.name)return 'Already selected as '+slots[other].toLowerCase()+'.'
+ }
+ return ''
+}
+function checkFeats(s,notes,skills){
+ trainedSkills=skills
+ el('specWrap').hidden=!slotActive('specialFeat')
+ el('generalMirror').hidden=!slotActive('generalFeat')
+ el('editGeneral').textContent='General feat · '+val('generalFeat')
+ const list=el('pickedFeats');list.replaceChildren()
+ for(const [slot,title] of Object.entries(slots)){
+  const select=el(slot)
+  for(const option of select.options){
+   const feat=findFeat(option.value),reason=feat?blockReason(feat,slot):''
+   option.disabled=!!reason;option.title=reason||feat?.text||''
+  }
+  if(!slotActive(slot))continue
+  const f=findFeat(val(slot))
+  if(!f)continue
+  const reason=blockReason(f,slot)
+  if(reason)notes.push(title+' · '+f.name+' — '+reason)
+  const row=document.createElement('div'),heading=document.createElement('strong'),desc=document.createElement('span')
+  heading.textContent=f.name
+  desc.textContent=reason||f.text
+  if(reason){
+   row.className='locked'
+   const change=document.createElement('button')
+   change.textContent='Replace '+title.toLowerCase()
+   change.onclick=()=>browse(slot)
+   row.append(change)
+  }
+  row.append(heading,desc);list.append(row)
+ }
+}
+function browse(slot){
+ el('featSlot').value=slot
+ el('featQuery').value=''
+ el('onlyReady').checked=false
+ renderLibrary()
+ const d=el('library')
+ if(!d.open)d.showModal()
+ el('featQuery').focus()
+}
+function renderLibrary(){
+ const slot=val('featSlot'),q=val('featQuery').toLowerCase(),list=el('featResults')
+ list.replaceChildren()
+ const relevant=f=>slot==='humanFeat'?f.group==='Human':slot==='generalFeat'?['General','Skill'].includes(f.group):slot==='specialFeat'?f.group==='Skill':Object.hasOwn(profiles,f.group)
+ const rows=catalogue.filter(f=>relevant(f)&&q.split(/\s+/).every(t=>(f.name+' '+f.text+' '+requires(f)+' '+f.group).toLowerCase().includes(t)))
+ .map(f=>({f,reason:blockReason(f,slot)})).filter(r=>!el('onlyReady').checked||!r.reason)
+ .sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.f.name.localeCompare(b.f.name))
+ el('matchCount').textContent=rows.length?rows.filter(r=>!r.reason).length+' available · '+rows.length+' shown':'No matches. Clear the search or show unavailable feats.'
+ for(const {f,reason} of rows){
+  const card=document.createElement('article')
+  const title=document.createElement('strong'),meta=document.createElement('small'),body=document.createElement('p'),action=document.createElement('button')
+  title.textContent=f.name;meta.textContent='Level 1 · '+requires(f)
+  body.textContent=f.text
+  const selected=val(slot)===f.name
+  action.textContent=selected?'Selected':reason?'Unavailable':'Choose'
+  action.disabled=!!reason||selected
+  action.setAttribute('aria-label',action.textContent+' '+f.name)
+  action.onclick=()=>{
+   el(slot).value=f.name
+   el('library').close()
+   refreshBuild();saveDraft()
+  }
+  card.append(action,title,meta,body)
+  if(reason){
+   const why=document.createElement('div');why.className='locked';why.textContent=reason;card.append(why)
+  }
+  if(reason){
+   const target=reason.startsWith('Train ')?5:reason.includes('in Class')?2:reason.includes('in Identity')?0:null
+   if(target!==null){
+    const jump=document.createElement('button')
+    jump.textContent='Go to '+stepNames[target]+' →'
+    jump.onclick=()=>{el('library').close();go(target)}
+    card.append(jump)
+   }
+  }
+  list.append(card)
+ }
+ list.scrollTop=0
+}
+function setupLibrary(){
+ const skills=catalogue.filter(f=>f.group==='Skill').map(f=>f.name)
+ options('generalFeat',[...Object.keys(generalHelp),...skills,'Enter manually'])
+ options('specialFeat',['Enter manually',...skills])
+ for(const [slot,title] of Object.entries(slots)){
+  el('featSlot').add(new Option(title,slot))
+  const button=document.createElement('button')
+  button.type='button';button.textContent='Browse…';button.className='browse'
+  button.setAttribute('aria-label','Browse '+title.toLowerCase())
+  button.onclick=()=>browse(slot)
+  const select=el(slot)
+  const label=select.parentElement
+  if(label.tagName==='LABEL'){
+   const holder=document.createElement('div')
+   if(label.id){holder.id=label.id;label.removeAttribute('id')}
+   label.replaceWith(holder);holder.append(label,select);label.htmlFor=slot
+  }
+  const wrap=document.createElement('div');wrap.className='slotRow'
+  select.replaceWith(wrap);wrap.append(select,button)
+ }
+ el('editGeneral').onclick=()=>browse('generalFeat')
+ el('libraryClose').onclick=()=>el('library').close()
+ for(const id of ['featSlot','onlyReady','featQuery'])el(id).oninput=renderLibrary
+}
+setupLibrary()
+
+builder.oninput=e=>{
+ const k=e.target.id
+ if(k==='job'){setupClass();el('specialFeat').selectedIndex=0}
+ if(k==='originChoice')setupOrigin()
+ if(k==='historyChoice')setupBackground()
+ if(k==='firstBoost')options('secondBoost',attributes.filter(a=>a!==val(k)),val('secondBoost'))
+ refreshBuild();saveDraft()
+}
+el('newBuild').onclick=()=>startWizard(false)
+el('cancelBuild').onclick=()=>{builder.hidden=true;el('sheet').hidden=false;el('buildEntry').hidden=false;el('fileTools').hidden=false;source=preview=null}
+el('applyBuild').onclick=()=>{
+ refreshBuild()
+ if(!preview||state.other||busy){if(state.other||busy)alert('Resolve any conflict or wait for sync, then try again.');return}
+ if(state.events?.length){alert('Sync pending equipment reports before replacing this character.');return}
+ if(!confirm('Replace the active sheet with '+preview.name+'? Existing notes and inventory will be replaced.'+(state.key?' This will sync to the GM.':'')))return
+ if(!source){draft=null;el('resume').hidden=true;try{localStorage.removeItem(draftKey)}catch{}}
+ state.sheet=preview;show();edit();el('cancelBuild').click();el('name').focus()
+}
+
+el('importBuild').onclick=()=>el('open').click()
+el('open').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ try{
+  if(f.size>2000000)throw Error('File exceeds 2 MB.')
+  const data=JSON.parse(await f.text())
+  if(data?.build){startBuild(data);return}
+  if(data?.format!=='starmap-character-1'||!data.sheet||!valid(data.sheet))throw Error('Choose a Companion sheet or Hephaistos Pathbuilder JSON export.')
+  if(state.other||busy)throw Error('Resolve any conflict or wait for sync, then try again.')
+  if(state.events?.length)throw Error('Sync pending equipment reports before replacing this character.')
+  if(confirm('Replace this sheet with '+data.sheet.name+'?'+(state.key?' This will sync to the GM.':''))){
+   el('cancelBuild').click();state.sheet=Object.fromEntries(Object.keys(fields).map(k=>[k,data.sheet[k]]))
+   if(data.sheet.portrait)state.sheet.portrait=data.sheet.portrait
+   if(data.sheet.inventory)state.sheet.inventory=data.sheet.inventory
+   if(typeof data.sheet.proficiency==='string')state.sheet.proficiency=data.sheet.proficiency
+   show();edit()
+  }
+ }catch(e){alert('Could not open character. '+e.message)}
+}
+el('retry').onclick=sync
+// Bulk stored in tenths. Round once across the entire pack.
+const goods=[
+ ['Comm Unit','Tech',7,1,'Personal messaging and local network access.'],
+ ['Flashlight','Tech',1,10,'Bright light out to 30 ft, then dim light for another 30 ft.'],
+ ['Hacking Toolkit','Tools',20,1,'Equipment for Computers checks.'],
+ ['Repair Toolkit','Tools',20,10,'Tools for Crafting and repair work.'],
+ ['Climbing Kit','Tools',5,10,'Climbing and exploration equipment.'],
+ ['Medkit','Medical',50,10,'Reusable supplies for Medicine checks.'],
+ ['Medpatch','Medical',30,1,'Single-use medical supply. Record the effect on your sheet.'],
+ ['Moodskin','Augmentations',35,0,'Cosmetic skin augmentation.'],
+ ['Dermal Plating','Augmentations',180,0,'Protective augmentation. Track its effects separately.']
+].map(([name,group,cost,bulk,text])=>({name,group,cost,bulk,text}))
+const armorTypes=['Light','Medium','Heavy']
+for(const [name,type,cost,bulk,bonus,cap,str,penalty] of [
+ ['Abadarcorp Travel Suit',0,10,1,1,3,0,0],['Armored Coat',0,20,20,2,2,2,1],
+ ['Carbon Skin',0,30,10,1,4,0,1],['Microcord Armor',0,25,10,2,3,1,1],
+ ['Quilted Armor',0,15,10,2,2,1,1],['Second Skin',0,20,1,1,4,0,1],['Tempweave',0,45,10,1,4,0,1],
+ ['Defrex Hide',1,25,20,3,2,2,2],['Freebooter Armor',1,65,20,4,1,3,2],
+ ['Skyfire Armor',1,60,20,3,2,2,2],['Swarmsuit',1,75,20,4,1,3,2],
+ ['Aegis Series',2,300,30,6,0,3,3],['Defiance Series',2,200,30,5,1,3,3],
+ ['Thinplate',2,275,30,5,1,3,3]
+])goods.push({name,group:armorTypes[type]+' armor',cost,bulk,type,bonus,cap,str,penalty,text:'AC +'+bonus+' · DEX cap +'+cap+' · STR +'+str+' · Speed −'+type*5+' ft · Check −'+penalty})
+const product=name=>goods.find(i=>i.name===name)
+function readPack(s){
+ const b=s.inventory?JSON.parse(s.inventory):{items:[],ranks:{}}
+ const integer=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max
+ if(!Array.isArray(b.items)||b.items.length>120||!b.ranks||typeof b.ranks!=='object'||Array.isArray(b.ranks)||!Object.values(b.ranks).every(v=>[0,2,4,6,8].includes(v)))throw Error('Invalid inventory')
+ const names=new Set()
+ for(const i of b.items){
+  if(!i||typeof i.name!=='string'||!i.name.trim()||i.name.length>70||names.has(i.name)||!integer(i.qty,999)||!i.qty)throw Error('Invalid item or quantity')
+  if(!product(i.name)&&(!integer(i.cost,999999)||!integer(i.bulk,100)||typeof i.text!=='string'||i.text.length>300))throw Error('Invalid custom item')
+  names.add(i.name)
+ }
+ if(b.worn&&(!names.has(b.worn)||product(b.worn)?.type==null||!integer(b.baseAC,99999)||!integer(b.baseSpeed,99999)))throw Error('Invalid equipped armor')
+ return b
+}
+function packValid(s){try{readPack(s);return true}catch{return false}}
+function detail(i){return product(i.name)||{name:i.name,cost:i.cost,bulk:i.bulk,text:i.text,group:'Custom'}}
+function weight(b){return b.items.reduce((sum,i)=>sum+i.qty*detail(i).bulk,0)}
+function bulkLabel(n){return n===0?'—':n%10?((n>=10?Math.floor(n/10)+' + ':'')+(n%10)+'L'):String(n/10)}
+function loadText(b,s){
+ const bonus=/\bHefty Hauler\b/i.test(s['Feats & abilities'])?2:0
+ const limit=5+(s.STR||0)+bonus,total=weight(b)
+ return {total,limit,label:bulkLabel(total)+' / '+limit+' Bulk',note:Math.floor(total/10)>limit+5?'Over carrying capacity':Math.floor(total/10)>limit?'Encumbered · apply condition effects manually':''}
+}
+function rankFor(b,s,type){
+ if(Object.hasOwn(b.ranks,type))return b.ranks[type]
+ if(type===0||s.class==='Soldier'||type===1&&(s.class==='Mechanic'||s.class==='Envoy'&&/From the Front/.test(s['Feats & abilities'])))return 2
+ return 0
+}
+function armorEffect(b,s,g){
+ const rank=rankFor(b,s,g.type),pwl=s.proficiency!=='Standard proficiency'
+ const prof=rank?(pwl?rank:rank+(s.level||1)):(pwl?-2:0)
+ const meets=s.STR>=g.str
+ const speed=b.worn?b.baseSpeed:s.Speed
+ return {ac:10+Math.min(g.cap,s.DEX||0)+g.bonus+prof,speed:Math.max(5,speed-Math.max(0,g.type*5-(meets?5:0))),check:meets?0:g.penalty,rank}
+}
+function applySuit(s,b){
+ if(!b.worn)return
+ const effect=armorEffect(b,s,product(b.worn))
+ s.ac=effect.ac;s.Speed=effect.speed
+}
+function unwear(s,b){
+ if(!b.worn)return
+ s.ac=b.baseAC;s.Speed=b.baseSpeed
+ delete b.baseAC;delete b.baseSpeed;delete b.worn
+}
+function addStack(b,g,qty){
+ const row=b.items.find(i=>i.name===g.name)
+ if(row)row.qty+=qty
+ else b.items.push(product(g.name)?{name:g.name,qty}:{...g,qty})
+}
+function importPack(s,b){
+ const bag=readPack(s)
+ for(const [n,k] of ['light','medium','heavy'].entries()){
+  const rank=b.proficiencies[k]
+  if([0,2,4,6,8].includes(rank))bag.ranks[n]=rank
+ }
+ const remaining=[]
+ for(const x of [...(Array.isArray(b.equipment)?b.equipment:[]),...(Array.isArray(b.armor)?b.armor:[])]){
+  const name=Array.isArray(x)?x[0]:typeof x==='string'?x:x?.name
+  const qty=Array.isArray(x)?x[1]??1:x?.qty??1
+  const normalized=String(name).toLowerCase().replace(/^commercial /,'').replace(/ \(commercial\)$/,'').trim()
+  const g=goods.find(g=>g.name.toLowerCase()===normalized)
+  if(g&&Number.isInteger(qty)&&qty>0&&qty<=999)addStack(bag,g,qty)
+  else remaining.push(x)
+ }
+ s.inventory=JSON.stringify(bag)
+ return remaining
+}
+let undoTrade=null
+function tradeMessage(message,warn=false){
+ for(const id of ['tradeStatus','shopMessage']){
+  el(id).textContent=message;el(id).classList.toggle('warn',warn)
+ }
+}
+function transaction(action,report){
+ try{
+  const before=JSON.parse(JSON.stringify(state.sheet)),next=JSON.parse(JSON.stringify(before)),b=readPack(next)
+  if(!Number.isInteger(next.credits)||next.credits<0)throw Error('Enter a valid credit balance first.')
+  const msg=action(b,next)
+  if(!msg)return
+  if(!Number.isInteger(next.credits)||next.credits<0||next.credits>999999999)throw Error('Check the credit balance.')
+  applySuit(next,b)
+  next.inventory=JSON.stringify(b)
+  if(!packValid(next)||JSON.stringify(next).length>79500)throw Error('Inventory limit reached. Check quantities and available sheet space.')
+  queueReport(report);state.sheet=next;show();edit()
+  undoTrade={before,report,after:JSON.stringify(state.sheet)}
+  tradeMessage(msg);paintInventory()
+  if(el('shop').open&&!el('shopFilters').hidden)paintShop()
+ }catch(e){tradeMessage(e.message,true)}
+}
+function undoLast(){
+ if(!undoTrade||undoTrade.after!==JSON.stringify(state.sheet))return
+ if(undoTrade.report){
+  if(isGM)state.events=state.events.filter(e=>e.key!==undoTrade.report.key)
+  else queueReport(newReport('undo',undoTrade.report.item,undoTrade.report.qty))
+ }
+ state.sheet=undoTrade.before;undoTrade=null;show();edit();tradeMessage('Last inventory change undone.')
+ if(el('shop').open)paintShop()
+}
+function changeItem(g,verb,n=1){
+ transaction((b,s)=>{
+  const row=b.items.find(i=>i.name===g.name)
+  if(!Number.isInteger(n)||n<1||n>999)throw Error('Choose a quantity between 1 and 999.')
+  if(verb==='Issued'){
+   if(state.restricted?.includes(g.name))throw Error('Unavailable in this campaign.')
+   if(!confirm('Add '+n+' × '+g.name+' without paying? '+(isGM?'Save the sheet to issue gear.':state.key?'The GM will be notified on sync.':'Local sheet only.')))return
+   addStack(b,g,n);return 'Added '+n+' × '+g.name+' · GM issued'
+  }
+  if(verb==='Buy'){
+   if(state.restricted?.includes(g.name))throw Error('Unavailable in this campaign.')
+   if(s.credits<g.cost*n)throw Error('Need '+(g.cost*n-s.credits)+' more credits.')
+   s.credits-=g.cost*n;addStack(b,g,n)
+   return 'Bought '+n+' × '+g.name+' · −'+g.cost*n+' cr'
+  }
+  if(!row||row.qty<n)throw Error('Not enough in inventory.')
+  if(verb==='Equip'){
+   if(!Number.isInteger(s.ac)||!Number.isInteger(s.Speed)||!Number.isInteger(s.DEX)||!Number.isInteger(s.STR))throw Error('Check AC and Speed first.')
+   unwear(s,b);b.baseAC=s.ac;b.baseSpeed=s.Speed;b.worn=g.name
+   return 'Equipped '+g.name
+  }
+  if(verb==='Unequip'){unwear(s,b);return 'Removed '+g.name+' · restored base AC and Speed'}
+  const refund=verb==='Sell'?Math.floor(g.cost*n/2):0
+  if(verb!=='Use'&&!confirm(verb+' '+n+' × '+g.name+(verb==='Sell'?' for '+refund+' credits':'')+'?'))return
+  row.qty-=n;s.credits+=refund
+  if(!row.qty){if(b.worn===g.name)unwear(s,b);b.items=b.items.filter(i=>i!==row)}
+  return g.name+' · '+n+' removed'+(refund?' · +'+refund+' cr':'')
+ },verb==='Issued'?newReport('issued',g.name,n):null)
+}
+function nodeIn(parent,tag,text,cls){
+ const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e
+}
+function control(parent,text,fn){
+ const btn=nodeIn(parent,'button',text);btn.type='button';btn.onclick=fn;return btn
+}
+function itemLine(parent,g,b,owned){
+ const row=nodeIn(parent,'div','','cargoItem'),info=nodeIn(row,'div','')
+ const count=b.items.find(i=>i.name===g.name)?.qty||0
+ const worn=b.worn===g.name
+ nodeIn(info,'strong',g.name+(owned?' × '+count:'')+(worn?' · Equipped':''))
+ nodeIn(info,'small',[g.group,g.cost+' cr each','Bulk '+bulkLabel(g.bulk*(owned?count:1)),!owned&&count?count+' owned':''].filter(Boolean).join(' · '))
+ if(g.text)nodeIn(info,'p',g.text)
+ if(g.type!=null){
+  const a=armorEffect(b,state.sheet,g)
+  nodeIn(info,'small',(worn?'Equipped':'If equipped')+' · AC '+a.ac+' · '+a.speed+' ft'+(a.check?' · Check −'+a.check:'')+(!a.rank?' · Untrained':''),!a.rank?'warn':'')
+ }
+ const actions=nodeIn(row,'div','','cargoActions')
+ const number=nodeIn(actions,'input','');number.type='number';number.min=1;number.max=owned?count:999;number.value=1;number.setAttribute('aria-label',g.name+' quantity')
+ const qty=()=>number.valueAsNumber
+ if(owned){
+  if(g.type!=null){const verb=worn?'Unequip':'Equip';control(actions,verb,()=>changeItem(g,verb))}
+  if(g.name==='Medpatch')control(actions,'Use',()=>changeItem(g,'Use',qty()))
+  number.hidden=count===1
+  const sell=control(actions,'Sell',()=>changeItem(g,'Sell',qty()))
+  control(actions,'Remove',()=>changeItem(g,'Remove',qty()))
+  number.oninput=()=>{sell.textContent='Sell · '+Math.floor(g.cost*(qty()||0)/2)+' cr'}
+ }else{
+  const buy=control(actions,'Buy',()=>changeItem(g,'Buy',qty()));buy.className='primary'
+  const issued=control(actions,'GM issued',()=>changeItem(g,'Issued',qty()))
+  issued.title='Add an item received from the GM for free'
+  number.oninput=()=>{
+   const cost=qty()*g.cost
+   buy.textContent='Buy · '+(cost||0)+' cr'
+   issued.disabled=!number.checkValidity()||!qty();buy.disabled=issued.disabled||cost>state.sheet.credits
+  }
+ }
+ number.required=true;number.oninput()
+}
+function paintShop(){
+ const s=state.sheet,b=readPack(s),query=val('itemQuery').toLowerCase().split(/\s+/)
+ const items=goods.filter(i=>!state.restricted?.includes(i.name)&&(val('itemGroup')==='All categories'||i.group===val('itemGroup'))&&(!el('afford').checked||i.cost<=s.credits)&&query.every(q=>(i.name+' '+i.text+' '+i.group).toLowerCase().includes(q)))
+ el('shopBalance').textContent=s.credits+' credits'
+ el('shopLoad').textContent=loadText(b,s).label
+ el('shopCount').textContent=items.length+' items · Nonmagical'
+ const list=el('shopResults'),top=list.scrollTop
+ list.replaceChildren()
+ for(const g of items)itemLine(list,g,b,false)
+ if(state.restricted?.length)nodeIn(list,'p','GM availability applied · '+state.restricted.length+' hidden')
+ if(!items.length)nodeIn(list,'p','No matches. Try another category or turn off Affordable only.')
+ list.scrollTop=top
+}
+function paintInventory(){
+ const s=state.sheet,b=readPack(s),load=loadText(b,s)
+ el('ac').readOnly=el('Speed').readOnly=!!b.worn
+ el('suit').textContent=b.worn||'None'
+ el('defenseInfo').textContent='AC '+s.ac+' · '+s.Speed+' ft'
+ el('load').textContent=load.label
+ el('loadBar').max=Math.max(1,load.limit+5);el('loadBar').value=Math.floor(load.total/10)
+ el('loadNote').textContent=load.note
+ for(const [n,k] of armorTypes.entries())el('rank'+n).value=String(rankFor(b,s,n))
+ const list=el('stock');list.replaceChildren()
+ for(const i of b.items)itemLine(list,detail(i),b,true)
+ if(!b.items.length)nodeIn(list,'p','Browse equipment to buy gear, or add an item supplied by your GM.')
+ el('reverse').hidden=el('shopUndo').hidden=!undoTrade||undoTrade.after!==JSON.stringify(s)
+ if(el('shop').open)paintShop()
+}
+function openShop(custom){
+ el('shopTitle').textContent=custom?'Add custom gear':'Equipment catalogue'
+ el('shopFilters').hidden=el('shopResults').hidden=custom
+ el('customForm').hidden=!custom
+ el('shopMessage').textContent=''
+ el('itemQuery').value='';el('itemGroup').selectedIndex=0;el('afford').checked=false
+ paintShop();el('shop').showModal();el(custom?'itemName':'itemQuery').focus()
+}
+el('wallet').append(el('credits').parentElement)
+for(const [n,k] of armorTypes.entries()){
+ const label=nodeIn(el('armorRanks'),'label',k),select=nodeIn(label,'select','')
+ select.id='rank'+n
+ ;['Untrained','Trained','Expert','Master','Legendary'].forEach((v,i)=>select.add(new Option(v,String(i*2))))
+ select.oninput=e=>{e.stopPropagation();transaction(b=>{b.ranks[n]=+select.value;return k+' training updated.'})}
+}
+options('itemGroup',['All categories',...new Set(goods.map(g=>g.group))])
+for(let i=1;i<=10;i++)el('itemBulk').add(new Option(String(i),String(i*10)))
+el('inventoryLink').onclick=()=>el('locker').scrollIntoView({behavior:'smooth'})
+el('shopOpen').onclick=()=>openShop(false)
+el('customOpen').onclick=()=>openShop(true)
+el('shopClose').onclick=()=>el('shop').close()
+el('shopUndo').onclick=el('reverse').onclick=undoLast
+for(const k of ['itemQuery','itemGroup','afford'])el(k).oninput=()=>{paintShop();el('shopResults').scrollTop=0}
+el('customForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=val('itemName')
+ transaction(b=>{
+  if(!name||[...goods,...b.items].some(g=>g.name.toLowerCase()===name.toLowerCase()))throw Error('Choose a unique item name.')
+  addStack(b,{name,cost:+val('itemPrice'),bulk:+val('itemBulk'),text:val('itemText')},+val('itemQty'))
+  return 'Added '+name
+ },newReport('custom',name,+val('itemQty')))
+ if(!el('shopMessage').classList.contains('warn')){el('customForm').reset();el('shop').close()}
+}
+
+function newReport(kind,item,qty){
+ const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+ return {key,kind,item,qty}
+}
+function queueReport(event){
+ if(!event||(!isGM&&!state.key))return
+ state.events??=[]
+ state.events.push(event)
+}
+let gmBase=null,gmStatus='',gmIncoming=null
+function gmBar(){
+ el('sync').textContent='GM editor · '+(state.sheet.name||'Loading…')
+ el('saved').textContent=state.dirty?'Unsaved changes':'Revision '+state.rev
+ el('gmSave').disabled=busy||!gmBase||!state.dirty||!!gmIncoming||!valid(state.sheet)
+ el('gmReset').disabled=busy||!gmBase
+ el('gmInfo').textContent=gmStatus
+ el('notice').textContent=state.dirty&&!valid(state.sheet)?'Check required fields, HP and statistics before saving.':''
+}
+function useRemote(r){
+ if(!r.sheet||!packValid(r.sheet))throw Error('Cannot read character. Check the saved sheet.')
+ r.sheet={...defaults,...r.sheet};gmBase={...r.sheet};gmIncoming=null
+ state={sheet:{...r.sheet},rev:r.rev,dirty:false,events:[]}
+ el('gmReview').hidden=true;el('sheet').hidden=false
+ show()
+}
+function explainValue(key,v){
+ if(key==='portrait')return v?'Portrait attached':'No portrait'
+ if(key!=='inventory')return String(v??'—')
+ const b=readPack({inventory:v})
+ return b.items.map(i=>i.qty+' × '+i.name+(b.worn===i.name?' (worn)':'')).join(', ')+' · ranks '+JSON.stringify(b.ranks)
+}
+function gmReview(r){
+ gmIncoming=r
+ el('gmReview').hidden=false
+ const list=el('gmChanges');list.replaceChildren()
+ const local=state.sheet,remote=r.sheet
+ const groups=[['inventory','ac','Speed','credits','STR','DEX','class','level','proficiency'],['hp','max']]
+ const keys=new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(gmBase)])
+ for(const k of keys)if(!groups.some(g=>g.includes(k)))groups.push([k])
+ const conflicts=[]
+ for(const group of groups){
+  const changed=group.filter(k=>remote[k]!==local[k])
+  if(!changed.length||!group.some(k=>remote[k]!==gmBase[k]))continue
+  const both=group.some(k=>local[k]!==gmBase[k])
+  const block=nodeIn(list,'div','','diff')
+  for(const k of changed){
+   nodeIn(block,'strong',k)
+   nodeIn(block,'p','Latest · '+explainValue(k,remote[k]))
+   nodeIn(block,'p','Yours · '+explainValue(k,local[k]))
+  }
+  if(both){
+   const select=nodeIn(block,'select','')
+   select.setAttribute('aria-label','Resolve '+changed.join(', '))
+   select.add(new Option('Choose which version to keep',''))
+   select.add(new Option('Keep latest','latest'));select.add(new Option('Keep my edits','mine'))
+   conflicts.push({group,select})
+  }else{
+   nodeIn(block,'small','Latest value will be included.')
+   conflicts.push({group})
+  }
+ }
+ if(!conflicts.length)nodeIn(list,'p','The latest revision can be combined with your edits.')
+ el('gmCombine').onclick=()=>{
+  if(conflicts.some(x=>x.select&&!x.select.value)){gmStatus='Choose a version for every conflicting group.';gmBar();return}
+  for(const {group,select} of conflicts){
+   if(select?.value==='mine')continue
+   for(const k of group)if(k in remote)local[k]=remote[k];else delete local[k]
+   if(group.includes('inventory'))state.events=[]
+  }
+  gmBase={...remote};state.rev=r.rev;gmIncoming=null;el('gmReview').hidden=true
+  state.dirty=true;gmStatus='Review the merged sheet, then save.';show()
+ }
+ gmStatus='Another revision arrived. Resolve the changes below.'
+}
+async function gmRequest(save=false,discard=false){
+ if(busy||gmIncoming&&!discard)return
+ if(save&&(!state.dirty||!valid(state.sheet)))return
+ if(discard&&state.dirty&&!confirm('Discard your unsaved changes and reload the latest sheet?'))return
+ busy=true;gmBar()
+ if(save||discard)el('sheet').inert=true
+ const sent=save?{...state.sheet}:null,events=save?[...(state.events||[])]:[]
+ try{
+  const response=await fetch('/party',{method:'POST',headers:{'Content-Type':'application/json','X-Starmap':gmToken},
+   body:JSON.stringify({action:save?'edit':'character',id:gmId,rev:state.rev,sheet:sent,events}),signal:AbortSignal.timeout(7000)})
+  const r=await response.json()
+  if(r.error||!r.sheet||!Number.isInteger(r.rev))throw Error(r.error||'Reopen the editor from the updated GM dashboard.')
+  if(save&&!r.conflict){
+   gmBase=sent;state.rev=r.rev
+   state.events=state.events.slice(events.length)
+   state.dirty=JSON.stringify(state.sheet)!==JSON.stringify(sent)||!!state.events.length
+   gmStatus='Saved revision '+r.rev+'. Paired devices update on sync.'
+  }else if(discard||!gmBase||r.rev!==state.rev){
+   if(state.dirty&&!discard)gmReview(r)
+   else{useRemote(r);gmStatus='Editing the GM backup · changes apply when saved.'}
+  }
+ }catch(e){gmStatus=e.message+' · Reopen Player if the server restarted.'}
+ finally{busy=false;el('sheet').inert=false;gmBar()}
+}
+function startGM(){
+ el('gmControls').hidden=false
+ for(const id of ['sheet','fileTools','buildEntry','pair','conflict','ready'])el(id).hidden=true
+ el('gmSave').onclick=()=>gmRequest(true)
+ el('gmReset').onclick=()=>gmRequest(false,true)
+ el('sheet').addEventListener('input',()=>{if(gmIncoming)gmReview(gmIncoming);gmBar()})
+ addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue=''}})
+ gmRequest();setInterval(()=>{if(!state.dirty&&!el('shop').open)gmRequest()},4000)
+}
+if(isGM)startGM()
+else{show();if(!el('pair').hidden)getRoster();sync();setInterval(sync,4000);addEventListener('online',sync)}
+if(location.protocol==='https:'){
+ el('standalone').hidden=false
+ el('standalone').onclick=async()=>{try{const r=await fetch('/');if(!r.ok)throw Error();download('Starmap Player Companion.html',await r.blob())}catch{alert('Reconnect to download the offline app.')}}
+ el('ready').textContent='Preparing offline access…'
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>el('ready').textContent='Offline ready · reopen this address in this browser').catch(()=>el('ready').textContent='Offline cache unavailable · save the offline app and JSON')
+ else el('ready').textContent='Save the offline app and JSON for offline use'
+}else el('ready').textContent='Standalone edition · open your JSON on the paired device to sync'
+</script></html>

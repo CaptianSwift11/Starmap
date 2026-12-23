@@ -1,0 +1,234 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starmap: Player Companion · GM</title>
+<style>
+:root{--bg:#121311;--panel:#1b1c19;--line:#393935;--ink:#f0eee7;--dim:#aca89e;--mint:#ffb679;--gold:#ffc078;--accent:#47301f;font:14px/1.48 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;color:var(--ink);background:var(--bg);min-height:100dvh}
+header,.row,.brand{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{padding:13px 20px;background:#181815;border-bottom:1px solid var(--line)}
+.brand b{font:500 18px/1.2 system-ui;letter-spacing:.22em}
+.brand small{display:block;font-size:9px;color:#b3aca1;letter-spacing:.18em;margin-top:2px}
+main{max-width:960px;margin:auto;padding:18px 16px 48px}
+section,article,form>details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:12px;min-width:0}
+h1,h2{font:500 24px/1.3 system-ui;letter-spacing:.025em;margin:0 0 12px;overflow-wrap:anywhere}
+.row h2{margin:0}.row{margin-bottom:12px}
+small,label,p{color:var(--dim)}p{margin:6px 0 12px;overflow-wrap:anywhere}
+button,input,textarea,select,.button{font:inherit;color:inherit;background:#232420;border:1px solid #48473f;border-radius:4px;min-width:0;padding:7px 10px}
+button,select,summary,.button{cursor:pointer}button,.button{display:inline-block;font-size:13px;font-weight:550;margin:3px 0}
+button:hover:not(:disabled),select:hover,.button:hover{border-color:var(--mint);color:white}
+button:disabled{opacity:.4;cursor:default}.primary{background:#ff9f5e;color:#20160d}.primary:hover:not(:disabled){background:#ffbc88;color:#16130e}
+:focus-visible,.button:focus-within{outline:1px solid #ffa661}
+summary{color:var(--mint);padding:4px 0;font-weight:550}summary+div{margin-top:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}#notice,#err,#conflict h2,.gm{color:var(--gold)}
+@media(max-width:600px){header{padding:10px 12px}main{padding:12px 8px 40px}section,article,form>details{padding:13px}button,.button,select{min-height:40px}h2{font-size:20px}}
+
+main{max-width:1040px}.gm,article b{font-size:11px;letter-spacing:.16em;font-weight:550}
+article b{color:var(--mint)}article h2{margin-top:8px}article button{margin-right:6px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;color:var(--dim)}
+article{color:var(--ink);margin:0}#path{display:block;margin-top:16px;overflow-wrap:anywhere}
+#status{color:#e0d6c2}img{display:block;width:min(260px,100%)}details{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+#notifications{position:relative;margin-left:auto}
+#log{position:absolute;top:100%;right:0;z-index:10;width:min(420px,92vw);padding:12px;background:var(--panel);border:1px solid #725337;box-shadow:0 15px 36px #000a;border-radius:8px}
+#log label{font-size:13px;color:var(--dim)}#readAll{float:right}#events{clear:both;padding-top:10px;max-height:60vh;overflow:auto;overscroll-behavior:contain}
+.report{padding:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.report.fresh{background:#31251c;border-left:3px solid var(--mint)}
+.report small{display:block}.report button{margin:6px 0 0;padding:4px 8px}
+#badge:not(:empty){background:var(--gold);color:#181614;padding:2px 6px;border-radius:10px}
+@media(max-width:650px){#log{position:fixed;top:100px;right:4vw}}
+body{accent-color:#ff9656;font-family:Arial,'Liberation Sans',sans-serif}
+.brand small{color:#f7a965}
+body .primary:hover:not(:disabled){color:#24170e;background:#ffbd85}
+body :focus-visible{outline:2px solid #faad6a;outline-offset:2px}
+</style>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#ff9656" stroke-width="1.5"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-40 20 20)"/><circle cx="20" cy="20" r="3" fill="#ffe0b5"/><circle cx="31" cy="11" r="3" fill="#dd9773" stroke="none"/></svg><div><b>STARMAP</b><small>PLAYER COMPANION · 3.5.0</small></div></div><h1 class="gm">GAME MASTER</h1><div id="notifications"><button id="bell" aria-expanded="false" aria-controls="log">Notifications <span id="badge" aria-live="polite"></span></button>
+<div hidden id="log"><button id="readAll">Mark all read</button><label><input type="checkbox" id="unreadOnly"> Unread only</label><div id="events"></div></div></div></header>
+<main>
+<section><h2 id="status">Checking server…</h2><select id="ip" aria-label="Network address"></select>
+<button class="primary" id="start">Start LAN</button><button id="stop" hidden>Stop LAN</button><button id="cert" hidden>Get trust certificate</button><button id="add" class="primary" hidden>Invite player</button>
+<p id="err" role="alert"></p><p id="finger"></p>
+<details><summary>Connecting for the first time</summary>Use a trusted home network. Transfer the GM trust certificate directly to each device, verify its SHA-256 fingerprint and trust it for websites before opening the invite. Never bypass certificate warnings. See the companion guide for details. Keep the GM launcher running. Closing this tab leaves the server running.</details></section>
+<section hidden id="requests"><h2>Character access requests</h2><p>Match the six digits on the player’s screen. Approving lets that device take over the character when it reconnects.</p><div id="pendingList"></div></section>
+<section hidden id="ticket"><b>PRIVATE INVITE · SINGLE USE · 10 MINUTES</b><p>Scan on the player’s device. Choose an existing character or start a new one. Keep this link private.</p><img id="qr" alt="Pairing QR code"><p id="link"></p><button id="copy">Copy invite</button><button id="hide">Hide</button></section>
+<details id="shopPolicy"><summary>Equipment availability</summary><p>Checked items appear in the shop for all paired players. Changes leave existing possessions intact.</p>
+<div id="goods" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:9px"></div>
+<button id="saveGoods" class="primary">Save availability</button> <button id="resetGoods">Select all</button> <small id="shopInfo"></small></details>
+<h2>Party</h2><p>To share a vessel, link a visible player sheet in <b>Party → Party links</b> in Starmap. Choose <b>Fleet → Ship dashboard → Sharing</b> and save the campaign. Players open the Ship tab on their paired devices.</p><button id="npc">+ NPC</button><button id="atlasCopy">Copy atlas roster</button>
+<details id="bin" hidden><summary>Deleted characters</summary><div id="deleted"></div></details>
+<p id="atlasHelp" hidden>Open People → Party links in the atlas and paste the roster. Keep this private. It includes hidden members and enables location updates until the GM server restarts.</p><div id="cards"></div><small id="path"></small></main>
+<script>
+const el=id=>document.getElementById(id)
+const token=location.hash.slice(1)
+let last='',pending=false,shopDirty=false
+let displayed=[],lastLog=''
+function editor(id){
+ window.open('/editor#'+id+'.'+token,'_blank','noopener')
+}
+function drawEvents(){
+ const unread=displayed.filter(x=>x.unread).length
+ el('badge').textContent=unread||''
+ el('bell').setAttribute('aria-label','Notifications · '+unread+' unread')
+ el('readAll').disabled=!unread
+ const list=el('events')
+ const scroll=list.scrollTop
+ list.replaceChildren()
+ for(const event of displayed){
+  if(el('unreadOnly').checked&&!event.unread)continue
+  const row=document.createElement('div')
+  row.className=event.unread?'report fresh':'report'
+  const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;row.append(n);return n}
+  const who=[event.character,event.player].filter(Boolean).join(' · ')
+  text('strong',who)
+  const verb={issued:'GM-issued gear',custom:'Custom gear',undo:'Gear addition undone'}[event.kind]
+  text('div',verb+' · '+event.qty+' × '+event.item)
+  text('small',event.actor+' · '+new Date(event.time).toLocaleString()+' · Rev '+event.rev)
+  text('button','Edit character').onclick=()=>editor(event.id)
+  list.append(row)
+ }
+ if(!list.children.length)list.textContent=el('unreadOnly').checked?'No unread notifications.':'Gear received by your party will appear here.'
+ list.scrollTop=scroll
+}
+function toggleLog(open){
+ el('log').hidden=!open;el('bell').setAttribute('aria-expanded',String(open))
+}
+el('bell').onclick=()=>toggleLog(el('log').hidden)
+el('unreadOnly').onchange=drawEvents
+el('readAll').onclick=()=>admin('markRead')
+document.addEventListener('click',e=>{if(!el('notifications').contains(e.target))toggleLog(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('log').hidden){toggleLog(false);el('bell').focus()}})
+
+for(const name of ["Abadarcorp Travel Suit", "Aegis Series", "Armored Coat", "Carbon Skin", "Climbing Kit", "Comm Unit", "Defiance Series", "Defrex Hide", "Dermal Plating", "Flashlight", "Freebooter Armor", "Hacking Toolkit", "Medkit", "Medpatch", "Microcord Armor", "Moodskin", "Quilted Armor", "Repair Toolkit", "Second Skin", "Skyfire Armor", "Swarmsuit", "Tempweave", "Thinplate"]){
+ const label=document.createElement('label'),i=document.createElement('input')
+ i.type='checkbox';i.value=name;i.onchange=()=>{shopDirty=true;el('shopInfo').textContent='Unsaved changes'}
+ label.append(i,' '+name);el('goods').append(label)
+}
+const choices=()=>Array.from(el('goods').querySelectorAll('input'))
+el('saveGoods').onclick=()=>admin('shop')
+el('resetGoods').onclick=()=>{for(const i of choices())i.checked=true;shopDirty=true;el('shopInfo').textContent='Unsaved changes'}
+let requestList=''
+function renderRequests(rows){
+ const signature=JSON.stringify(rows)
+ if(requestList===signature)return
+ requestList=signature
+ el('requests').hidden=!rows.length
+ const list=el('pendingList');list.replaceChildren()
+ for(const r of rows){
+  const card=document.createElement('article')
+  const title=document.createElement('h2')
+  title.textContent=r.pin+' · '+r.name
+  const detail=document.createElement('p')
+  detail.textContent=[r.job,'Level '+r.level,'ID '+r.id.slice(-6)].filter(Boolean).join(' · ')
+  card.append(title,detail)
+  for(const [action,text] of [['approvePair','Approve takeover'],['denyPair','Decline']]){
+   const button=document.createElement('button');button.textContent=text
+   if(action==='approvePair')button.className='primary'
+   button.onclick=()=>admin(action,r.requestId)
+   card.append(button)
+  }
+  list.append(card)
+ }
+}
+let atlasData=''
+el('npc').onclick=()=>{const name=prompt('NPC name · hidden until you choose Show to party');if(name?.trim())admin('npc',name)}
+el('atlasCopy').onclick=async()=>{
+ el('atlasHelp').hidden=false
+ try{await navigator.clipboard.writeText(atlasData)}catch{prompt('Copy this roster',atlasData)}
+}
+async function admin(action,id){
+ if(pending){if(action!=='list')setTimeout(()=>admin(action,id),120);return}
+ pending=true
+ try{
+ const res=await fetch('/party',{method:'POST',headers:{'Content-Type':'application/json','X-Starmap':token},body:JSON.stringify({action,id,through:action==='markRead'?Object.fromEntries(displayed.slice().reverse().map(r=>[r.id,r.rev])):undefined,ip:el('ip').value,hidden:action==='shop'?choices().filter(i=>!i.checked).map(i=>i.value):undefined})})
+ const r=await res.json()
+ if(r.error)throw Error(r.error)
+ el('err').textContent=''
+ if(r.link){
+  el('ticket').querySelector('p').textContent=id?'Private replacement link. Claiming it immediately transfers this character to the new device.':'Choose an existing character or create a new one. Match the player’s code before approving a transfer.'
+  el('ticket').hidden=false;el('link').textContent=r.link;el('qr').hidden=!r.qr;el('qr').src=r.qr;el('ticket').scrollIntoView();return
+ }
+ renderRequests(r.requests||[])
+ if(action==='cert'){
+  if(!r.root){el('finger').textContent='Using a custom certificate.';return}
+  el('finger').textContent='SHA-256 · '+r.fingerprint
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.root],{type:'application/x-x509-ca-cert'}));a.download='Starmap.crt';a.click()
+ }
+ if(!Array.isArray(r.restricted)){
+  el('shopInfo').textContent='Restart the GM launcher to enable shop controls.'
+  el('saveGoods').disabled=true
+ }else if(!shopDirty||action==='shop'){
+  for(const i of choices())i.checked=!r.restricted.includes(i.value)
+  shopDirty=false;el('shopInfo').textContent=r.restricted.length+' hidden · saved'
+ }
+ const supported=Array.isArray(r.activity)
+ el('bell').disabled=!supported
+ if(!supported)el('err').textContent='Restart the GM launcher to enable editing and notifications.'
+ if(supported&&lastLog!==JSON.stringify(r.activity)){
+  displayed=r.activity;lastLog=JSON.stringify(displayed);drawEvents()
+ }
+ const active=!!r.url
+ if(!active){el('ticket').hidden=true;el('finger').textContent=''}
+ el('status').textContent=r.url||'LAN off · GM only'
+ for(const k of ['start','ip'])el(k).hidden=active
+ for(const k of ['stop','add','cert'])el(k).hidden=!active
+ if(r.ips.join()!==Array.from(el('ip').options,o=>o.value).join())el('ip').replaceChildren(...r.ips.map(ip=>new Option(ip,ip)))
+ el('start').disabled=!r.ips.length
+ if(!r.ips.length)el('err').textContent='Connect the PC to your home network.'
+ el('path').textContent='PC backups · '+r.dir
+ const deleted=r.deleted||[]
+ el('bin').hidden=!deleted.length
+ if(el('deleted').dataset.list!==JSON.stringify(deleted)){
+  el('deleted').dataset.list=JSON.stringify(deleted)
+  el('deleted').replaceChildren(...deleted.map(d=>{
+   const b=document.createElement('button');b.textContent='Restore '+d.name+' · '+d.id.slice(-6)
+   b.onclick=()=>admin('restore',d.id);return b
+  }))
+ }
+ if(last===JSON.stringify(r.rows))return
+ atlasData=JSON.stringify({locationKey:r.locationKey,members:r.rows.filter(x=>x.sheet).map(x=>({id:x.id,name:x.sheet.name,npc:!!x.npc}))})
+ last=JSON.stringify(r.rows)
+ const opened=new Set([...document.querySelectorAll('details[open]')].map(d=>d.id))
+ el('cards').textContent=r.rows.length?'':'No paired devices yet. Start LAN and create one invite per player.'
+ for(const row of r.rows){
+  const card=document.createElement('article'),s=row.sheet
+  function add(tag,text){const child=document.createElement(tag);child.textContent=text;card.append(child);return child}
+  if(s?.portrait?.startsWith('data:image/jpeg;base64,')){const pic=add('img','');pic.src=s.portrait;pic.style='width:72px;height:72px;object-fit:cover;border-radius:12px;float:right'}
+  add('b',row.npc?'NPC':row.revoked?'REVOKED':row.online?'CONNECTED':'OFFLINE')
+  add('h2',s?.name||'Paired device · no character yet')
+  if(s){
+   if(row.place)add('p','Atlas · '+row.place)
+   add('p',[s.player,s.ancestry,s.class,'Level '+s.level].filter(Boolean).join(' · '))
+   add('h2','HP '+s.hp+' / '+s.max+'    ·    AC '+s.ac)
+   function gearText(raw){
+    try{
+     const pack=JSON.parse(raw)
+     return pack.items.map(item=>item.name+' × '+item.qty+(pack.worn===item.name?' (equipped)':'')+(item.text?' · '+item.text:'')).join('\n')||'Empty'
+    }catch{return 'Check inventory file'}
+   }
+   add('p',[(s.credits??0)+' credits',...gearText(s.inventory).split('\n').filter(t=>t.includes('(equipped)'))].join(' · '))
+   add('p',s.conditions||'No conditions recorded')
+   add('small','ID '+row.id.slice(-6)+' · Revision '+row.rev+' · '+new Date(row.time).toLocaleString())
+   const d=add('details','');d.id=row.id;d.open=opened.has(row.id)
+   const label=document.createElement('summary');label.textContent='Full sheet';d.append(label)
+   const pre=document.createElement('pre');pre.textContent=Object.entries(s).filter(([k,v])=>k!=='portrait'&&v!=='').map(([k,v])=>(k==='Spells & resources'?'Resources':k)+' · '+(k==='inventory'?gearText(v):v)).join('\n');d.append(pre)
+   if(supported){
+    const edit=add('button','Edit character')
+    edit.className='primary';edit.onclick=()=>editor(row.id)
+   }
+   add('button','Export JSON').onclick=()=>{const a=document.createElement('a');a.download='backup.character.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'starmap-character-1',sheet:s},null,2)]));a.click()}
+  }
+  if(s){
+   add('p',row.hidden?'Hidden from party':'Visible to party')
+   add('button',row.hidden?'Show to party':'Hide from party').onclick=()=>admin(row.hidden?'show':'hide',row.id)
+  }
+  if(!row.npc)add('button','Pair replacement').onclick=()=>{if(confirm('Claiming this invite grants access to the saved sheet and disconnects the old device. Continue?'))admin('invite',row.id)}
+  if(!row.revoked)add('button','Revoke').onclick=()=>{if(confirm('Disconnect this player and keep the backup?'))admin('revoke',row.id)}
+  add('button','Delete').onclick=()=>{if(confirm('Delete '+(s?.name||'this device')+' · '+row.id.slice(-6)+'? Disconnects the device. Restore from Deleted characters as hidden and unpaired. Atlas locations are kept.'))admin('delete',row.id)}
+  el('cards').append(card)
+ }
+ }catch(e){el('err').textContent=e.message+' · Check the GM launcher.'}finally{pending=false}
+}
+for(const k of ['start','stop','cert'])el(k).onclick=()=>admin(k)
+el('add').onclick=()=>admin('invite')
+el('hide').onclick=()=>el('ticket').hidden=true
+el('copy').onclick=()=>navigator.clipboard.writeText(el('link').textContent)
+admin('list');setInterval(()=>admin('list'),2000)
+</script></html>

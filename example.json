@@ -1,0 +1,604 @@
+{
+  "version": 3,
+  "name": "The Lantern Route",
+  "now": 0,
+  "systems": [
+    {
+      "id": "s0",
+      "name": "Arden",
+      "x": 9,
+      "y": 24,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s1",
+      "name": "Leto",
+      "x": 25,
+      "y": 14,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s2",
+      "name": "Orison",
+      "x": 42,
+      "y": 20,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s3",
+      "name": "Foxglove",
+      "x": 23,
+      "y": 36,
+      "type": "F",
+      "hidden": false
+    },
+    {
+      "id": "s4",
+      "name": "Sol",
+      "x": 39,
+      "y": 47,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s5",
+      "name": "Cairn",
+      "x": 61,
+      "y": 39,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s6",
+      "name": "Brindle",
+      "x": 75,
+      "y": 26,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s7",
+      "name": "Astrid",
+      "x": 86,
+      "y": 12,
+      "type": "A",
+      "hidden": false
+    },
+    {
+      "id": "s8",
+      "name": "Talos",
+      "x": 91,
+      "y": 35,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s9",
+      "name": "Calder",
+      "x": 80,
+      "y": 53,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s10",
+      "name": "Neris",
+      "x": 65,
+      "y": 62,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s11",
+      "name": "Aster",
+      "x": 50,
+      "y": 72,
+      "type": "F",
+      "hidden": false
+    },
+    {
+      "id": "s12",
+      "name": "Merrow",
+      "x": 31,
+      "y": 67,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s13",
+      "name": "Eos",
+      "x": 12,
+      "y": 54,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s14",
+      "name": "Rainfall",
+      "x": 7,
+      "y": 76,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s15",
+      "name": "Rhea",
+      "x": 21,
+      "y": 87,
+      "type": "A",
+      "hidden": false
+    },
+    {
+      "id": "s16",
+      "name": "Corvus",
+      "x": 41,
+      "y": 90,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s17",
+      "name": "Oren",
+      "x": 61,
+      "y": 87,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s18",
+      "name": "Senna",
+      "x": 82,
+      "y": 79,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s19",
+      "name": "Pyxis",
+      "x": 53,
+      "y": 10,
+      "type": "F",
+      "hidden": false
+    },
+    {
+      "id": "s20",
+      "name": "Morrow",
+      "x": 34,
+      "y": 31,
+      "type": "G",
+      "hidden": false
+    },
+    {
+      "id": "s21",
+      "name": "Haven",
+      "x": 54,
+      "y": 54,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s22",
+      "name": "Belen",
+      "x": 72,
+      "y": 9,
+      "type": "M",
+      "hidden": false
+    },
+    {
+      "id": "s23",
+      "name": "Kepler",
+      "x": 15,
+      "y": 65,
+      "type": "A",
+      "hidden": false
+    },
+    {
+      "id": "s24",
+      "name": "Rigil",
+      "x": 92,
+      "y": 64,
+      "type": "K",
+      "hidden": false
+    },
+    {
+      "id": "s25",
+      "name": "Lyra",
+      "x": 70,
+      "y": 75,
+      "type": "M",
+      "hidden": false
+    }
+  ],
+  "edges": [
+    [
+      "s0",
+      "s1"
+    ],
+    [
+      "s1",
+      "s2"
+    ],
+    [
+      "s0",
+      "s3"
+    ],
+    [
+      "s3",
+      "s4"
+    ],
+    [
+      "s2",
+      "s20"
+    ],
+    [
+      "s20",
+      "s4"
+    ],
+    [
+      "s4",
+      "s5"
+    ],
+    [
+      "s5",
+      "s6"
+    ],
+    [
+      "s6",
+      "s8"
+    ],
+    [
+      "s7",
+      "s8"
+    ],
+    [
+      "s8",
+      "s9"
+    ],
+    [
+      "s9",
+      "s10"
+    ],
+    [
+      "s10",
+      "s11"
+    ],
+    [
+      "s11",
+      "s12"
+    ],
+    [
+      "s4",
+      "s12"
+    ],
+    [
+      "s3",
+      "s13"
+    ],
+    [
+      "s13",
+      "s14"
+    ],
+    [
+      "s14",
+      "s15"
+    ],
+    [
+      "s12",
+      "s15"
+    ],
+    [
+      "s15",
+      "s16"
+    ],
+    [
+      "s16",
+      "s17"
+    ],
+    [
+      "s11",
+      "s17"
+    ],
+    [
+      "s17",
+      "s25"
+    ],
+    [
+      "s25",
+      "s18"
+    ],
+    [
+      "s18",
+      "s24"
+    ],
+    [
+      "s24",
+      "s9"
+    ],
+    [
+      "s19",
+      "s2"
+    ],
+    [
+      "s19",
+      "s5"
+    ],
+    [
+      "s20",
+      "s3"
+    ],
+    [
+      "s5",
+      "s21"
+    ],
+    [
+      "s21",
+      "s10"
+    ],
+    [
+      "s4",
+      "s21"
+    ],
+    [
+      "s22",
+      "s7"
+    ],
+    [
+      "s12",
+      "s23"
+    ],
+    [
+      "s13",
+      "s23"
+    ],
+    [
+      "s6",
+      "s22"
+    ]
+  ],
+  "ship": {
+    "name": "Sunward",
+    "from": "s4",
+    "to": "s5",
+    "start": -390,
+    "end": 210
+  },
+  "people": [
+    {
+      "id": "p0",
+      "name": "Mara Voss",
+      "role": "Captain",
+      "job": "Envoy",
+      "hp": 32,
+      "max": 36,
+      "at": "ship"
+    },
+    {
+      "id": "p1",
+      "name": "Eli Mercer",
+      "role": "Engineer",
+      "job": "Mechanic",
+      "hp": 24,
+      "max": 32,
+      "at": "ship"
+    },
+    {
+      "id": "p2",
+      "name": "Jun Park",
+      "role": "Pilot",
+      "job": "Operative",
+      "hp": 28,
+      "max": 28,
+      "at": "ship"
+    },
+    {
+      "id": "p3",
+      "name": "Tess Okafor",
+      "role": "Security",
+      "job": "Soldier",
+      "hp": 21,
+      "max": 40,
+      "at": "ship"
+    }
+  ],
+  "events": [
+    {
+      "id": "e0",
+      "time": 30,
+      "name": "Relay check-in",
+      "detail": "Vale Relay",
+      "interrupt": false
+    },
+    {
+      "id": "e1",
+      "time": 105,
+      "name": "Priority transmission",
+      "detail": "Cairn dispatch",
+      "interrupt": true
+    },
+    {
+      "id": "e2",
+      "time": 355,
+      "name": "Cargo inspection",
+      "detail": "Cairn customs",
+      "interrupt": false
+    },
+    {
+      "id": "e3",
+      "time": 480,
+      "name": "Shift change",
+      "detail": "Engineering",
+      "interrupt": false
+    },
+    {
+      "id": "e4",
+      "time": 630,
+      "name": "Beacon window closes",
+      "detail": "Survey team",
+      "interrupt": true
+    }
+  ],
+  "missions": [
+    {
+      "id": "m0",
+      "name": "Calibration run",
+      "goal": "Calibrate the antenna at Vale Relay.",
+      "progress": 1,
+      "detail": "Compare the return signal with the reference beacon before leaving Arden."
+    },
+    {
+      "id": "m1",
+      "name": "Clinic delivery",
+      "goal": "Deliver medical supplies to Cairn.",
+      "progress": 2,
+      "detail": "Clear customs before the next shift starts."
+    },
+    {
+      "id": "m2",
+      "name": "Mapping the rim",
+      "goal": "Chart the dust belt near Astrid.",
+      "progress": 3,
+      "detail": "Collect two spectra and send them to the survey team."
+    }
+  ],
+  "locations": [
+    {
+      "id": "ember",
+      "name": "Ember",
+      "kind": "Planet",
+      "parent": "s0",
+      "orbit": {
+        "a": 0.26,
+        "e": 0.07,
+        "tilt": 7,
+        "phase": 37,
+        "mass": 0.38,
+        "days": 0,
+        "node": 0,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "vale",
+      "name": "Vale",
+      "kind": "Planet",
+      "parent": "s0",
+      "orbit": {
+        "a": 0.76,
+        "e": 0.032,
+        "tilt": 3,
+        "phase": 210,
+        "mass": 0.96,
+        "days": 0,
+        "node": 43,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "mote",
+      "name": "Mote",
+      "kind": "Moon",
+      "parent": "vale",
+      "orbit": {
+        "a": 0.0022,
+        "e": 0.03,
+        "tilt": 6,
+        "phase": 19,
+        "mass": 0.009,
+        "days": 0,
+        "node": 86,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "relay",
+      "name": "Vale Relay",
+      "kind": "Station",
+      "parent": "vale",
+      "orbit": {
+        "a": 0.00027,
+        "e": 0,
+        "tilt": 0,
+        "phase": 45,
+        "mass": 0,
+        "days": 0,
+        "node": 129,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "kind": "Planet",
+      "parent": "s0",
+      "orbit": {
+        "a": 1.39,
+        "e": 0.17,
+        "tilt": 14,
+        "phase": 86,
+        "mass": 0.41,
+        "days": 0,
+        "node": 172,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "tarn",
+      "name": "Tarn",
+      "kind": "Gas giant",
+      "parent": "s0",
+      "orbit": {
+        "a": 3.25,
+        "e": 0.06,
+        "tilt": 4,
+        "phase": 316,
+        "mass": 148,
+        "days": 0,
+        "node": 215,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "hush",
+      "name": "Hush",
+      "kind": "Moon",
+      "parent": "tarn",
+      "orbit": {
+        "a": 0.004,
+        "e": 0.01,
+        "tilt": 2,
+        "phase": 190,
+        "mass": 0.018,
+        "days": 0,
+        "node": 258,
+        "peri": 12,
+        "fixed": false
+      }
+    },
+    {
+      "id": "drift",
+      "name": "Drift",
+      "kind": "Dwarf planet",
+      "parent": "s0",
+      "orbit": {
+        "a": 4.25,
+        "e": 0.32,
+        "tilt": 32,
+        "phase": 141,
+        "mass": 0.004,
+        "days": 0,
+        "node": 301,
+        "peri": 12,
+        "fixed": false
+      }
+    }
+  ]
+}

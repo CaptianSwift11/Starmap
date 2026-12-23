@@ -1,0 +1,125 @@
+/* Flight deck tokens stay local so the Companion's character sheet is unchanged. */
+.shipPanel,.shTools,.shPopup{--shInk:#f0eee7;--shFaint:#b7b2a5;--shLine:#3a3a33;--shHot:#ff9955;--shMono:'Liberation Mono',Consolas,monospace;color:var(--shInk);min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.shipPanel{container-type:inline-size}
+.shHead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:177px;background:radial-gradient(ellipse at 77% 47%,#302b20,transparent 60%),linear-gradient(115deg,#1e1e1a 20%,#121310 90%);border:1px solid var(--shLine);border-radius:9px;overflow:hidden}
+.shHead:before{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(#cfbd9e12 1px,transparent 1px),linear-gradient(90deg,#cfbd9e12 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent 15%,#000)}
+.shHead .shElevation{width:49%;height:auto;stroke:none;stroke-width:1;fill:none;max-height:195px}
+.shHead button.shPortrait{width:47%;align-self:stretch;position:relative;background:#151611;padding:0;margin:0;border:none;overflow:hidden;border-radius:0;mask-image:linear-gradient(90deg,transparent,#000 15%)}
+.shPortrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shIdentity{padding:22px 0 22px 24px;min-width:0;flex:1}
+.shKicker,.shMetric>span,.shTitle>strong,.shTag,.shDeckLabel{font:11px/1.4 var(--shMono);text-transform:uppercase;letter-spacing:1.3px}
+.shKicker{color:var(--shHot);display:flex;align-items:center;gap:10px}
+.shKicker:before{content:"";display:block;width:29px;height:11px;background:repeating-linear-gradient(115deg,var(--shHot) 0 3px,transparent 3px 6px);flex:none}
+.shIdentity>strong{display:block;color:var(--shInk);font-weight:500;font-size:clamp(26px,4.4cqw,42px);letter-spacing:-1.2px;line-height:1.12;margin:6px 0}
+.shPosition{color:#d1cbbd;margin-bottom:15px}
+.shEnd,.shTools,.shPreview,.shStrip,.shAlerts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.shTools,.shPreview,.shStrip{justify-content:space-between;margin:0 0 14px}
+.shTools>strong{font-size:19px;font-weight:500}
+.shPreview{background:#33251a;padding:10px 14px;color:#ffc697;border-radius:6px}
+button.shBtn,.shipPanel .shTabs button,.shipPanel button.shMetric{cursor:pointer;min-width:0;max-width:100%;color:inherit;line-height:1.35;font:600 13px/1.35 Arial,sans-serif;margin:0;overflow-wrap:anywhere}
+button.shBtn{display:inline-flex;align-items:center;background:#262723;border:1px solid #494941;border-radius:5px;padding:7px 11px;min-height:34px}
+button.shBtn:hover:not(:disabled),button.shBtn:focus-visible,.shipPanel button.shMetric:hover{background:#343028;border-color:#da9862;color:#ffbf8d}
+button.shBtn.shQuiet{background:none;border-color:transparent;color:#e8c8a1}
+button.shBtn.shHot{background:#ff9c5d;border-color:transparent;color:#1f1309}
+button.shBtn.shHot:hover{background:#ffb174;color:#231408}
+.shTabs{display:flex;gap:4px;margin:14px 0 19px;border-bottom:1px solid var(--shLine);flex-wrap:wrap}
+.shipPanel .shTabs button{padding:11px 14px;border:0;border-radius:4px 4px 0 0;border-bottom:2px solid transparent;background:transparent;color:var(--shFaint);font-size:14px}
+.shipPanel .shTabs button:hover{color:#ffbc88;background:#282621}
+.shipPanel .shTabs [aria-pressed=true]{border-color:var(--shHot);color:#ffab72;background:#30261d}
+.shStats,.shCols,.shImages{display:grid;gap:14px;align-items:start}
+.shStats{grid-template-columns:repeat(auto-fit,minmax(min(153px,100%),1fr));gap:10px;margin:0 0 16px}
+.shStats:empty,.shCols>div:empty{display:none}
+.shStats .shMetric,.shipPanel button.shMetric{display:block;text-align:left;background:#1e1f1b;border:1px solid var(--shLine);border-radius:7px;padding:14px 15px;min-width:0}
+.shMetric>span{color:var(--shFaint);display:block;font-size:11px;letter-spacing:1px}
+.shMetric>b{font:500 clamp(15px,1.8cqw,20px)/1.4 var(--shMono);display:block;margin:6px 0 10px}
+.shGauge{height:4px;overflow:hidden;background:#3c3c35;border-radius:2px}
+.shGauge>i{display:block;background:#b1c397;height:100%}
+.shMetric.shWarning>b,.shTag.warn{color:#ffaf74}
+.shWarning .shGauge>i,.shGauge.shWarning>i{background:var(--shHot)}
+.shAlerts{margin:0 0 16px}
+button.shBtn.shAlert{background:#32251b;border-color:#664831;color:#ffb57c;font-weight:500}
+.shCols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shCols>div:has(+div:empty){grid-column:1/-1}
+.shBox{background:#1b1c19;border:1px solid var(--shLine);border-radius:7px;overflow:hidden;margin:0 0 14px;padding:0 18px;min-width:0}
+.shTitle,.shRow{display:flex;align-items:center;gap:9px;justify-content:space-between;padding:12px 0;min-width:0}
+.shTitle{min-height:54px;padding:9px 18px;background:#20211d;border-bottom:1px solid var(--shLine);margin:0 -18px}
+.shTitle>strong{font-size:12px;color:#ede7da}
+.shRow+.shRow{border-top:1px solid #ffffff0f}
+.shRow>b,.shRow>div>b{font-size:14px;font-weight:550;display:block}
+.shRow small,.shCopy,.shEmpty,.shTools small,.shPopup small{display:block;color:var(--shFaint);font-size:13px;font-weight:400;margin:3px 0 0;line-height:1.5;white-space:pre-line}
+.shRow>.shEnd{justify-content:flex-end;text-align:right;font:13px/1.4 var(--shMono);min-width:0;flex-shrink:0;max-width:65%;color:#e0dbce}
+.shRow>.shEnd>b{font-size:13px;font-weight:400}
+.shRow+.shGauge{margin:-2px 0 14px}
+.shRow>div:first-child{min-width:0;flex:1}
+.shTag{color:#c3bfb1;border:1px solid currentColor;border-radius:4px;padding:3px 6px;letter-spacing:.5px;display:inline-block}
+.shTag.ok{color:#b7cda2}
+.shEmpty,.shCopy{padding:14px 0;margin:0}
+.shImages{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));padding:16px 0}
+.shImages>div>button{display:block;width:100%;background:#11120f;color:#ffac70;border:1px solid #494941;border-radius:6px;padding:0;overflow:hidden;height:190px}
+.shImages img{width:100%;height:100%;object-fit:contain}
+.shPopup,.shPopup input{color-scheme:dark}
+.shPopup{background:#1b1c19;color:var(--shInk);width:min(430px,94vw);padding:21px;border:1px solid #565549;border-radius:9px;max-height:90dvh;overflow:auto}
+.shPopup::backdrop{background:#000b}
+.shPopup form{display:grid;gap:13px}
+.shPopup input{width:100%}
+.shPopup .shEnd{justify-content:flex-end;margin-top:8px}
+.shPopup.shZoom,#dialog:has(.shZoom){width:min(1100px,96vw);max-height:94dvh}
+.shZoom .shViewer{max-height:72dvh;overflow:auto;text-align:center;background:#10110f}
+.shViewer img{display:block;max-width:100%;max-height:71dvh;margin:auto;cursor:zoom-in}
+.shViewer img.expanded{max-height:none;max-width:none;cursor:zoom-out}
+.fleetLine{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.fleetLine>.obj{flex:1;min-width:0;border-bottom:0}
+.fleetLine>.obj span{min-width:0;overflow-wrap:anywhere}
+.fleetLine>.btn{flex:none}
+.hero .heroButtons{display:flex;gap:8px;flex-wrap:wrap}
+.shFormGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.shFormGrid>label{min-width:0}
+.shFlag{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #393a34;padding:7px 0;align-items:center}
+.shFlag>label{margin:0}
+.shMembers{max-height:180px;overflow:auto}
+.shCompact{height:85px}
+.shPreviewBar{padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+#dialog button.shDanger{color:#ffc3a4;background:#38241d}
+.shHint{color:#bcb5a6;font-size:13px}
+.shInline{display:flex;align-items:center;gap:8px;margin-top:9px}
+.shInline input{flex:1}
+.shSet{display:flex;gap:8px;flex-wrap:wrap}
+.shSet button{flex:1}
+.shLog{font:12px/1.4 var(--mono);color:#c6c2b9}
+.shLinkHeader{margin-bottom:14px}
+.shLinkHeader>button[aria-pressed=true]{background:#47301f;border-color:#ff9955;color:#ffbc8a}
+.shTools select{max-width:100%;min-width:0}
+@container (max-width:745px){
+ .shipPanel .shTabs button{padding:10px;font-size:13px}
+ .shIdentity{padding:18px 0 18px 18px}
+ .shHead .shElevation,.shHead button.shPortrait{width:39%}
+ .shCols{grid-template-columns:1fr}
+ .shStats{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+}
+@container (max-width:530px){
+ .shHead{min-height:159px}
+ .shHead .shElevation{width:44%;position:absolute;right:-3%;top:2px;z-index:-1;opacity:.7}
+ .shIdentity{padding:16px}
+ .shIdentity>strong{max-width:80%;font-size:26px}
+ .shKicker{max-width:67%}
+ .shHead:has(.shPortrait){flex-direction:column-reverse;align-items:stretch}
+ .shHead:has(.shPortrait) .shIdentity>strong,.shHead:has(.shPortrait) .shKicker{max-width:none}
+ .shHead button.shPortrait{mask-image:none;width:100%;height:135px}
+ .shIdentity .shEnd button{font-size:12px;padding:6px}
+ .shipPanel .shTabs button{font-size:13px;padding:9px 8px;border-radius:5px}
+ .shTabs{margin:10px 0 13px;gap:3px}
+ .shStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shStats .shMetric,.shipPanel button.shMetric{padding:10px}
+ .shBox{padding:0 12px}
+ .shTitle{margin:0 -12px;padding-inline:12px}
+ .shRow,.shTitle{flex-wrap:wrap}
+ .shRow:has(button){align-items:flex-start;flex-direction:column}
+ .shRow>.shEnd{max-width:63%}
+ .shRow:has(button)>.shEnd{max-width:100%;justify-content:flex-start}
+ .shRow>.shEnd button{min-height:39px}
+}
+@media(max-width:600px){
+ .fleetLine .btn{padding:8px;font-size:12px}
+ .hero .heroButtons .btn{margin-top:12px}
+ .shFormGrid{gap:0 8px}
+}

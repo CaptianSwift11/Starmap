@@ -1,0 +1,77 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),{JSDOM}=require('jsdom')
+module.exports=async function({admin,html,sync,url,hit}){
+ const tabs=[]
+ const launch=(page,address,api,stored)=>{const w=new JSDOM(page,{url:address,runScripts:'dangerously',beforeParse(w){
+  w.confirm=()=>true;w.alert=msg=>{throw Error(msg)}
+  w.fetch=async(route,opts)=>({json:async()=>api(JSON.parse(opts.body))})
+  w.setInterval=()=>{};w.setTimeout=()=>{}
+  if(stored)w.localStorage.setItem('starmap.companion.1',stored)
+ }}).window;tabs.push(w);return w}
+ const el=(w,id)=>w.document.getElementById(id)
+ const set=(w,id,v)=>{const i=el(w,id);i.value=v;i.dispatchEvent(new w.Event('input',{bubbles:true}))}
+ const wait=()=>new Promise(r=>setTimeout(r,125))
+ try{
+  assert.equal((await hit('/editor')).status,400)
+  const inv=await admin({action:'invite'})
+  let online=true
+  const net=async m=>{if(!online)throw Error('offline');return sync(m)}
+  let player=launch(html,inv.link,net)
+  set(player,'name','Nova');set(player,'player','Test player');set(player,'max',18);set(player,'hp',16);set(player,'credits',100)
+  await player.getRoster();el(player,'pairChoice').value='local'
+  await el(player,'join').onclick();await wait()
+  const snapshot=()=>player.localStorage.getItem('starmap.companion.1')
+  const {id,key}=JSON.parse(snapshot())
+  const item=player.eval('product')('Comm Unit')
+  player.changeItem(item,'Buy',1);await player.sync()
+  assert.equal((await admin({action:'list'})).activity.length,0)
+  online=false;player.changeItem(item,'Issued',2);await player.sync()
+  const pending=snapshot()
+  assert.equal(JSON.parse(pending).events.length,1)
+  player.close();online=true;player=launch(html,url,net,pending);await wait()
+  await player.sync()
+  const record=await admin({action:'list'})
+  assert.equal(record.activity.length,1);assert.equal(record.activity[0].qty,2)
+  assert.equal(record.activity[0].character,'Nova')
+  const gm=launch(fs.readFileSync(__dirname+'/gm.html','utf8'),'http://127.0.0.1:8743/companion#test',admin)
+  await wait()
+  assert.equal(el(gm,'badge').textContent,'1')
+  el(gm,'bell').click();assert(!el(gm,'log').hidden)
+  assert(el(gm,'events').textContent.includes('Comm Unit'))
+  el(gm,'readAll').click();await wait()
+  assert.equal(el(gm,'badge').textContent,'')
+  assert(el(gm,'events').textContent.includes('Nova'))
+  el(gm,'unreadOnly').click();assert(!el(gm,'events').textContent.includes('Nova'))
+  const editor=launch(html,'http://127.0.0.1:8743/editor#'+id+'.test',admin)
+  await wait()
+  assert.equal(el(editor,'name').value,'Nova')
+  assert.equal(editor.localStorage.length,0)
+  set(editor,'hp',10);set(editor,'conditions','Fatigued')
+  editor.changeItem(editor.eval('product')('Medkit'),'Issued',1)
+  assert.equal((await admin({action:'character',id})).sheet.hp,16)
+  await el(editor,'gmSave').onclick()
+  assert.equal(editor.localStorage.length,0)
+  await player.sync()
+  assert.equal(el(player,'hp').value,'10')
+  assert(el(player,'stock').textContent.includes('Medkit'))
+  const log=(await admin({action:'list'})).activity
+  assert.equal(log.length,2);assert.equal(log[0].actor,'GM');assert(!log[1].unread)
+  set(editor,'hp',7);set(editor,'Notes','GM change')
+  set(player,'hp',8);set(player,'Languages','Local');await player.sync()
+  await editor.gmRequest(true)
+  assert(!el(editor,'gmReview').hidden)
+  const choice=el(editor,'gmChanges').querySelector('select')
+  choice.value='latest';el(editor,'gmCombine').click()
+  await editor.gmRequest(true);await player.sync()
+  assert.equal(el(player,'hp').value,'8')
+  assert.equal(el(player,'Languages').value,'Local')
+  assert.equal(el(player,'Notes').value,'GM change')
+  player.changeItem(player.eval('product')('Comm Unit'),'Issued',1)
+  player.undoLast();await player.sync()
+  const latest=await admin({action:'list'})
+  assert.equal(latest.activity.length,4);assert.equal(latest.activity[0].kind,'undo')
+  const read=await sync({id,key,action:'read'})
+  assert(!read.activity)
+  assert.equal((await sync({id,key,action:'edit',sheet:{name:'Bad'}})).sheet.name,'Nova')
+  console.log('Player → offline queue → GM badge, read history, direct GM editing, party sync, conflict resolution and undo passed')
+ }finally{for(const w of tabs)w.close()}
+}

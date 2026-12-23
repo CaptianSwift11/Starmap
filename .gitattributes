@@ -1,0 +1,4 @@
+# Preserve the release's line endings in launchers and generated offline tools.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

@@ -1,0 +1,48 @@
+# The app runs from this folder. Keep campaign data, vaults and exports private.
+/Campaigns/
+/Archive/
+/Releases/
+.obsidian/
+.trash/
+.parties/
+Link.json
+Campaign.json
+.working.json
+*.system.json
+*.zip
+*.tar.gz
+*.bak
+
+# A GM may save a whole vault, a backup or player sheets next to the app.
+# Only these source directories and bundled data files belong at the root.
+/*/
+!/checks/
+!/companion/
+!/public/
+!/test/
+!/vendor/
+!/.github/
+/*.json
+!/package.json
+!/package-lock.json
+!/example.json
+
+# Local credentials, certificates and device configuration
+.env
+.env.*
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+
+# Local tools and test output
+node_modules/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tmp
+*~
+.DS_Store
+Thumbs.db
